@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "synergies": [
+    {
+      "id": "AUDIT",
+      "name_key": "DEPT_AUDIT",
+      "desc_key": "SYNERGY_AUDIT_DESC",
+      "active_in_m1": true,
+      "thresholds": [2, 4],
+      "tiers": {
+        "2": {
+          "budget_step": 5,
+          "score_multiplier_per_step": 0.10
+        },
+        "4": {
+          "budget_step": 5,
+          "score_multiplier_per_step": 0.20
+        }
+      }
+    },
+    {
+      "id": "COMPLY",
+      "name_key": "DEPT_COMPLY",
+      "desc_key": "SYNERGY_COMPLY_DESC",
+      "active_in_m1": true,
+      "thresholds": [2, 4],
+      "tiers": {
+        "2": {
+          "adjacent_shields": 1,
+          "tame_impostor_multiplier": 0
+        },
+        "4": {
+          "adjacent_shields": 2,
+          "tame_impostor_multiplier": 2
+        }
+      }
+    },
+    {
+      "id": "SEC",
+      "name_key": "DEPT_SEC",
+      "desc_key": "SYNERGY_SEC_DESC",
+      "active_in_m1": true,
+      "thresholds": [2, 4],
+      "tiers": {
+        "2": {
+          "followup_ratio": 0.5,
+          "min_followup_score": 2
+        },
+        "4": {
+          "followup_ratio": 1.0,
+          "min_followup_score": 3
+        }
+      }
+    },
+    {
+      "id": "PANTRY",
+      "name_key": "DEPT_PANTRY",
+      "desc_key": "SYNERGY_PANTRY_DESC",
+      "active_in_m1": false,
+      "thresholds": [2, 3],
+      "tiers": {
+        "2": { "coffee_buff_right": 2 },
+        "3": { "coffee_buff_right": 4 }
+      }
+    },
+    {
+      "id": "ARCHIVE",
+      "name_key": "DEPT_ARCHIVE",
+      "desc_key": "SYNERGY_ARCHIVE_DESC",
+      "active_in_m1": false,
+      "thresholds": [2, 4],
+      "tiers": {
+        "2": { "highlight_clues": 1, "extra_reject_stamps": 0 },
+        "4": { "highlight_clues": 1, "extra_reject_stamps": 1 }
+      }
+    }
+  ]
+}

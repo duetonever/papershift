@@ -1,0 +1,145 @@
+keys,zh_CN,en,ja
+APP_TITLE,纸上值班：伪员审查,Paper Shift: Impostor Desk,紙上シフト：偽職員審査
+TOP_DAY,第 {day} 天 / 共 {max_days} 天,Day {day} / {max_days},第 {day} 日 / 全 {max_days} 日
+TOP_BUDGET,预算: ${val},Budget: ${val},予算: ${val}
+TOP_REP,声望: {val}/{max},Rep: {val}/{max},評判: {val}/{max}
+TOP_STAMPS,剩余驳回印章: {val}/{max},Reject Stamps: {val}/{max},却下スタンプ: {val}/{max}
+TOP_RULES_LABEL,今日政令：,Today's Directives:,本日の通達：
+TOP_NO_RULES,今日无额外政令（请核验公章与有效期）,No extra directives today (Check stamp & expiry),本日の追加通達なし（公印と有効期限を確認）
+SHOP_HEADER,招聘窗口（仅 3 份大字号档案 · 2-3 秒一眼扫完 4 个字段）,Hiring Window (3 Large Dossiers · Scan 4 Fields in 2-3s),採用窓口（大文字ファイル3通・4項目を2-3秒で確認）
+CRISIS_HEADER,今日值班危机（PvE 预告）,Daily Shift Crisis (PvE Preview),本日のシフト危機（PvE予告）
+CRISIS_TARGET,目标业绩线：{val} 点,Target Output: {val} pts,目標業績ライン：{val} 点
+ROSTER_HEADER,5 槽位值班队列（点击两格换位或拖拽调序 · 从左至右触发）,5-Slot Duty Queue (Click to swap or Drag · Left to Right),5枠シフト隊列（クリック入替/ドラッグ・左から順に発動）
+SYNERGY_HEADER,激活羁绊：,Active Synergies:,発動シナジー：
+SYNERGY_NONE,暂无激活羁绊,No active synergies,発動中のシナジーなし
+BTN_HIRE,录用 ${cost},Hire ${cost},採用 ${cost}
+BTN_REJECT,驳回抓鬼,Reject Impostor,偽者を却下
+BTN_REROLL,刷新窗口 (${cost}),Reroll (${cost}),窓口更新 (${cost})
+BTN_START_BATTLE,下班铃响 · 开始结算 ▶,End Shift · Run Settlement ▶,終業チャイム・決算開始 ▶
+BTN_FIRE_IMPOSTOR,免费开除 ($0),Fire ($0),無料解雇 ($0)
+BTN_NEXT_DAY,进入下一工作日 ▶,Next Workday ▶,次の営業日へ ▶
+BTN_RESTART,重新开始值班,Restart Shift,最初からやり直す
+BTN_SAVE,存档,Save,セーブ
+BTN_LOAD,读档,Load,ロード
+BTN_SPEED_1X,1x 速度,1x Speed,1倍速
+BTN_SPEED_2X,2x 加速,2x Speed,2倍速
+BTN_SKIP,跳过演出,Skip,スキップ
+CARD_HIGH_PAY,高薪急聘!,HIGH-PAY!,高給急募!
+CARD_EXPIRY,有效期: {val},Expiry: {val},有効期限: {val}
+CARD_POWER,战力 {val},Power {val},戦力 {val}
+CARD_SOLD,已处理,Processed,処理済
+SLOT_EMPTY,{idx} 号位 · 空缺,Slot {idx} · Empty,{idx} 番枠・空き
+SLOT_HEADER,{idx} 号位 · {dept},Slot {idx} · {dept},{idx} 番枠・{dept}
+SLOT_REVEALED_BADGE,已暴露内鬼!,EXPOSED IMPOSTOR!,正体露見！
+SLOT_SELECTED,已选中(点另一格换位),Selected (Click slot to swap),選択中(別枠クリックで入替)
+STAMP_BLUE_CIRCLE,蓝圆章,BLUE ●,青丸印
+STAMP_RED_CIRCLE,红圆章,RED ●,赤丸印
+STAMP_GREEN_CIRCLE,绿圆章,GREEN ●,緑丸印
+STAMP_PURPLE_CIRCLE,紫圆章,PURP ●,紫丸印
+STAMP_BLUE_SQUARE,蓝方章,BLUE ■,青角印
+STAMP_RED_SQUARE,红方章,RED ■,赤角印
+STAMP_GREEN_SQUARE,绿方章,GREEN ■,緑角印
+STAMP_PURPLE_SQUARE,紫方章,PURP ■,紫角印
+STAMP_UPSIDE_DOWN,(倒置),(UPSIDE DOWN),(上下逆)
+DEPT_AUDIT,财务部,Audit,財務部
+DEPT_COMPLY,法务部,Comply,法務部
+DEPT_SEC,安保部,Security,保安部
+DEPT_PANTRY,茶水间,Pantry,給湯室
+DEPT_ARCHIVE,档案室,Archive,資料室
+ORG_OFFICIAL,异常事务局,Bureau of Anomalies,異常事務局
+ORG_FAKE_CAFETERIA,异常饭堂局,Bureau of Cafeteria,異常食堂局
+ORG_FAKE_HUMAN,合法人类(绝非怪物),Legal Human (Not Monster),合法人間（決して怪物ではない）
+ORG_FAKE_CAT,橘猫后勤处,Orange Cat Logistics,茶トラ後方支援処
+ORG_FAKE_MOON,月球夜班办,Lunar Night Shift Co.,月面夜勤オフィス
+ORG_FAKE_TENTACLE,八爪鱼事务司,Octopus Affairs Dept.,タコ事務司
+UNIT_AUD_CLERK_NAME,出纳小陈,Clerk Chen,出納チェン
+UNIT_AUD_CASHIER_NAME,报销专员,Expense Rep,経費担当
+UNIT_AUD_AUDITOR_NAME,资深审计员,Sr. Auditor,主任監査官
+UNIT_AUD_DIRECTOR_NAME,财务总监,Audit Director,財務部長
+UNIT_CMP_INTERN_NAME,法务实习生,Legal Intern,法務インターン
+UNIT_CMP_COUNSEL_NAME,免责顾问,Shield Counsel,免責顧問
+UNIT_CMP_NOTARY_NAME,合规公证员,Compliance Notary,コンプラ公証人
+UNIT_CMP_DIRECTOR_NAME,法务总监,Legal Director,法務部長
+UNIT_SEC_GUARD_NAME,资深保安,Veteran Guard,ベテラン警備員
+UNIT_SEC_PATROL_NAME,巡逻队长,Patrol Captain,巡回隊長
+UNIT_SEC_CAPTAIN_NAME,机动组长,Tactical Lead,機動班長
+UNIT_SEC_CHIEF_NAME,安保总长,Security Chief,保安総長
+SKILL_GAIN_BUDGET_1,行动 +$1,Act +$1,行動 +$1
+SKILL_GAIN_BUDGET_2,行动 +$2,Act +$2,行動 +$2
+SKILL_BUDGET_BONUS_SCORE,每$4预算 +2业绩,+2 pts per $4,予算$4毎 +2点
+SKILL_SHIELD_ADJACENT_1,邻格 +1护盾,+1 Shield adj.,隣接 +1盾
+SKILL_SHIELD_ADJACENT_2,邻格 +2护盾,+2 Shield adj.,隣接 +2盾
+SKILL_SHIELD_SELF_AND_LEFT,自身与左格 +1盾,+1 Shield self&L,自身と左 +1盾
+SKILL_TAME_AMPLIFY,驯化内鬼额外 +2,+2 when taming,偽者調教時 +2
+SKILL_FRONT_BONUS_2,1号位时 +2业绩,+2 pts in Slot 1,1番枠で +2点
+SKILL_FOLLOW_UP_3,联动追击 +3,Follow-up +3,追撃 +3
+SKILL_FOLLOW_UP_4,联动追击 +4,Follow-up +4,追撃 +4
+SKILL_TEAM_SEC_BOOST,全安保 +2业绩,All Sec +2 pts,全保安 +2点
+SYNERGY_AUDIT_DESC,结余预算提升全体业绩倍率,Surplus budget boosts total score multiplier,余剰予算で全体業績倍率アップ
+SYNERGY_COMPLY_DESC,开局邻格护盾；4法务将相邻内鬼背刺转为2倍业绩,Opening adjacent shields; 4-Comply turns impostor betrayal into 2x score,開始時隣接シールド；法務4で隣接偽者の裏切りを2倍業績に変換
+SYNERGY_SEC_DESC,左侧行动后安保追加触发（链深上限3）,Follow-up trigger when left ally acts (Max chain 3),左の味方行動後に追撃発動（連鎖上限3）
+SYNERGY_PANTRY_DESC,给右侧工位叠加浓咖啡数值,Buffs right slot with espresso power,右枠にエスプレッソ強化を付与
+SYNERGY_ARCHIVE_DESC,标红破绽并额外增加驳回印章,Highlights clues and adds reject stamps,偽造箇所を強調し却下スタンプ増加
+RULE_AUDIT_BLUE_CIRCLE,财务部统一使用蓝色圆章,Audit must use Blue Circle stamp,財務部は青丸印を使用すること
+RULE_COMPLY_RED_CIRCLE,法务部统一使用红色圆章,Comply must use Red Circle stamp,法務部は赤丸印を使用すること
+RULE_SEC_GREEN_CIRCLE,安保部统一使用绿色圆章,Security must use Green Circle stamp,保安部は緑丸印を使用すること
+RULE_BAN_LAST_4,禁止录用工号尾号为 4 的人员,Ban badge numbers ending in 4,社員番号の末尾が4の者を禁止
+RULE_BAN_LAST_0,禁止录用工号尾号为 0 的人员,Ban badge numbers ending in 0,社員番号の末尾が0の者を禁止
+RULE_BAN_LAST_7,禁止录用工号尾号为 7 的人员,Ban badge numbers ending in 7,社員番号の末尾が7の者を禁止
+RULE_BAN_FIRST_9,禁止录用工号首位为 9 的人员,Ban badge numbers starting with 9,社員番号の先頭が9の者を禁止
+RULE_BAN_FIRST_6,禁止录用工号首位为 6 的人员,Ban badge numbers starting with 6,社員番号の先頭が6の者を禁止
+RULE_MIN_EXPIRY_2028,证件有效期不得早于 2028 年,Expiry year must be 2028 or later,有効期限は2028年以降であること
+RULE_MIN_EXPIRY_2029,证件有效期不得早于 2029 年,Expiry year must be 2029 or later,有効期限は2029年以降であること
+RULE_AUDIT_EVEN_BADGE,财务部工号必须为偶数,Audit badge numbers must be even,財務部の社員番号は偶数のみ許可
+RULE_SEC_ODD_BADGE,安保部工号必须为奇数,Security badge numbers must be odd,保安部の社員番号は奇数のみ許可
+ENC_DAY1_TITLE,【第 1 天：早高峰打卡拥堵】,Day 1: Morning Punch-Card Jam,第1日：朝ラッシュ打刻渋滞
+ENC_DAY1_DESC,基础考核：无危机干扰，核验公章与有效期并安排 5 槽队列。,Basic check: No interference. Verify stamps/dates and build your queue.,基礎審査：妨害なし。公印と期限を確認して隊列を組め。
+ENC_DAY2_TITLE,【第 2 天：午休停电危机】,Day 2: Lunchtime Blackout,第2日：昼休み停電危機
+ENC_DAY2_DESC,危机干扰：结算时扣减末位员工 3 点业绩（护盾可挡）。,Interference: Reduces last occupied slot by 3 pts (Shield blocks).,危機妨害：最後尾の業績 -3点（シールドで防御可能）。
+ENC_DAY3_TITLE,【第 3 天：突击消防演习】,Day 3: Surprise Fire Drill,第3日：抜き打ち避難訓練
+ENC_DAY3_DESC,危机干扰：扣减 1 号位 4 点业绩（护盾可挡）。,Interference: Reduces Slot 1 by 4 pts (Shield blocks).,危機妨害：1番枠の業績 -4点（シールドで防御可能）。
+ENC_DAY4_TITLE,【第 4 天：记者暗访】,Day 4: Undercover Journalist,第4日：記者の潜入取材
+ENC_DAY4_DESC,危机干扰：若队中存在未暴露内鬼，媒体曝光额外扣 1 点声望！,Interference: Unrevealed impostor on board costs -1 extra Rep!,危機妨害：未発覚の偽者がいると追加で評判 -1！
+ENC_DAY5_TITLE,【第 5 天：季度裁员令】,Day 5: Quarterly Layoff Order,第5日：四半期リストラ令
+ENC_DAY5_DESC,危机干扰：最后行动员工额外消耗 $1 预算。,Interference: Last acting unit costs $1 extra budget.,危機妨害：最後に行動した職員は追加予算 $1 消費。
+ENC_DAY6_TITLE,【第 6 天：认知污染泄漏】,Day 6: Cognitive Leak,第6日：認知汚染リーク
+ENC_DAY6_DESC,危机干扰：全体工位各扣减 2 点业绩（护盾可挡）。,Interference: All slots lose 2 pts (Shield blocks).,危機妨害：全枠の業績 -2点（シールドで防御可能）。
+ENC_DAY7_TITLE,【第 7 天：财务大清查】,Day 7: Financial Purge,第7日：財務大監査
+ENC_DAY7_DESC,危机干扰：结算扣税 $2。,Interference: Deducts $2 tax during settlement.,危機妨害：決算時に $2 徴税。
+ENC_DAY8_TITLE,【第 8 天：总部联合审计委员会】,Day 8: HQ Joint Audit Committee,第8日：本部合同監査委員会
+ENC_DAY8_DESC,终极 Boss：高额业绩线并扣减 1 号位 6 点业绩！,Final Boss: High target score and -6 pts to Slot 1!,最終ボス：高目標ライン＋1番枠に -6点！
+MSG_REJECT_HIT,抓获伪员！赏金 +$2（破绽：{reasons}）,Impostor caught! Bounty +$2 ({reasons}),偽者を摘発！報奨金 +$2（理由：{reasons}）
+MSG_REJECT_MISS,误报真员工！声望 -1,False accusation! Rep -1,無実の職員を却下！評判 -1
+MSG_NO_STAMPS,本回合驳回印章已用完！,No reject stamps left this turn!,今ターンの却下スタンプは使い切りました！
+MSG_NO_BUDGET,预算不足！,Insufficient budget!,予算不足です！
+MSG_ROSTER_FULL,5 个工位已满（可先开除已暴露内鬼）,All 5 slots are full!,5枠すべて満員です！
+MSG_HIRED,已录用 {name} 至 {slot} 号位,Hired {name} to Slot {slot},{name} を {slot} 番枠に採用
+MSG_FIRED,已免费开除已暴露内鬼 {name},Fired exposed impostor {name} for $0,発覚済み偽者 {name} を無料解雇
+MSG_SAVED,存档已保存 (schema v1),Game saved (schema v1),セーブ完了 (schema v1)
+MSG_LOADED,存档已读取,Game loaded,ロード完了
+MSG_NO_SAVE,未找到存档文件,No save file found,セーブデータが見つかりません
+REASON_STAMP_ANOMALY,公章异常,Stamp anomaly,公印異常
+REASON_INVALID_DATE,日期无效或过期,Invalid/expired date,期限切れ/不正日付
+REASON_DAILY_RULE_VIOLATION,违反今日政令,Violates daily directive,本日の通達違反
+REASON_DEPT_BADGE_MISMATCH,部门与工号前缀矛盾,Dept/badge mismatch,部署と番号接頭辞の矛盾
+REASON_SEMANTIC_ABSURDITY,机构名荒诞错位,Absurd agency name,機関名の不自然な誤記
+BATTLE_LOG_TITLE,值班结算日志,Shift Settlement Log,シフト決算ログ
+BATTLE_SCORE_LINE,当前业绩：{cur} / 目标：{target},Output: {cur} / Target: {target},現在業績：{cur} / 目標：{target}
+EVT_OPENING_SHIELD,{slot}号位获得 {val} 层免责护盾,Slot {slot} gains {val} Shield(s),{slot}番枠に免責シールド +{val}
+EVT_UNIT_ACT,{slot}号位 {name} 行动，业绩 +{val},Slot {slot} {name} acts: +{val} pts,{slot}番枠 {name} 行動：業績 +{val}
+EVT_UNIT_BUDGET,{slot}号位 {name} 产出预算 +${val},Slot {slot} {name} gains +${val} budget,{slot}番枠 {name} 予算 +${val}
+EVT_SEC_CHAIN,[连击x{depth}] {slot}号位 {name} 追击 +{val},[Chain x{depth}] Slot {slot} {name} follow-up +{val},[連鎖x{depth}] {slot}番枠 {name} 追撃 +{val}
+EVT_IMPOSTOR_TAMED,[4法务驯化!] {slot}号位内鬼 {name} 强行转化 +{val} 业绩！,[4-Comply Tamed!] Slot {slot} {name} forced to yield +{val} pts!,[法務4調教!] {slot}番枠偽者 {name} を強制変換 +{val} 点！
+EVT_IMPOSTOR_STEAL,[内鬼反水!] {slot}号位 {name} 偷走 ${val} 预算并暴露！,[Impostor Betrayal!] Slot {slot} {name} steals ${val} and is exposed!,[偽者裏切り!] {slot}番枠 {name} が ${val} を盗み正体露見！
+EVT_IMPOSTOR_SABOTAGE,[内鬼反水!] {slot}号位 {name} 破坏邻格 -{val} 业绩并暴露！,[Impostor Betrayal!] Slot {slot} {name} sabotages adjacent -{val} pts!,[偽者裏切り!] {slot}番枠 {name} が隣接妨害 -{val} 点！
+EVT_IMPOSTOR_DEFECT,[内鬼反水!] {slot}号位 {name} 倒扣己方 -{val} 业绩并暴露！,[Impostor Betrayal!] Slot {slot} {name} defects -{val} pts!,[偽者裏切り!] {slot}番枠 {name} が味方業績 -{val} 点！
+EVT_CRISIS_BLOCKED,[护盾抵挡] {slot}号位免疫了危机打击！,[Shielded] Slot {slot} blocked the crisis strike!,[防御] {slot}番枠が危機妨害を無効化！
+EVT_CRISIS_HIT,[危机干扰] 扣减 {val} 点业绩！,[Crisis Hit] Lost {val} pts!,[危機妨害] 業績 -{val} 点！
+EVT_CRISIS_MEDIA,[记者暗访曝光!] 未暴露内鬼导致额外声望 -{val}！,[Journalist Expose!] Unrevealed impostor costs -{val} Rep!,[記者暴露!] 未発覚偽者により評判 -{val}！
+EVT_AUDIT_MULT,[财务部倍率] 结余预算触发 x{mult} 倍率 -> 最终业绩 {score},[Audit Mult] Surplus budget x{mult} -> Final Score {score},[財務倍率] 余剰予算 x{mult} → 最終業績 {score}
+EVT_CIRCUIT_BREAKER,[熔断保护] 达到步数上限 120，已强制终止队列,[Circuit Breaker] Reached 120-step cap, halted safely,[安全遮断] 上限120ステップ到達により強制終了
+SUMMARY_PASS,今日考核通过！拨款 +$6,Shift Passed! Stipend +$6,本日の審査合格！支給 +$6
+SUMMARY_FAIL,业绩未达标！声望 -1（紧急补贴 +$4）,Target Missed! Rep -1 (Emergency +$4),目標未達！評判 -1（緊急補助 +$4）
+SUMMARY_SCORE,最终业绩：{score} / 目标业绩线：{target},Final Output: {score} / Target: {target},最終業績：{score} / 目標ライン：{target}
+END_VICTORY,恭喜通关！你成功扛过了全部值班危机！,VICTORY! You survived all shift crises!,クリア！全てのシフト危機を乗り越えました！
+END_GAMEOVER,声望归零，你被异常事务局撤职了。,GAME OVER. Reputation hit 0.,ゲームオーバー。評判が0になりました。

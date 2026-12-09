@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "encounters": [
+    {
+      "day": 1,
+      "milestone": 1,
+      "id": "enc_day1_punch_jam",
+      "title_key": "ENC_DAY1_TITLE",
+      "desc_key": "ENC_DAY1_DESC",
+      "target_score": 12,
+      "interference_type": "NONE",
+      "interference_value": 0
+    },
+    {
+      "day": 2,
+      "milestone": 1,
+      "id": "enc_day2_blackout",
+      "title_key": "ENC_DAY2_TITLE",
+      "desc_key": "ENC_DAY2_DESC",
+      "target_score": 20,
+      "interference_type": "STRIKE_LAST_SLOT",
+      "interference_value": 3
+    },
+    {
+      "day": 3,
+      "milestone": 1,
+      "id": "enc_day3_fire_drill",
+      "title_key": "ENC_DAY3_TITLE",
+      "desc_key": "ENC_DAY3_DESC",
+      "target_score": 28,
+      "interference_type": "STRIKE_SLOT_1",
+      "interference_value": 4
+    },
+    {
+      "day": 4,
+      "milestone": 1,
+      "id": "enc_day4_journalist",
+      "title_key": "ENC_DAY4_TITLE",
+      "desc_key": "ENC_DAY4_DESC",
+      "target_score": 36,
+      "interference_type": "MEDIA_AUDIT",
+      "interference_value": 1
+    },
+    {
+      "day": 5,
+      "milestone": 2,
+      "id": "enc_day5_layoff",
+      "title_key": "ENC_DAY5_TITLE",
+      "desc_key": "ENC_DAY5_DESC",
+      "target_score": 44,
+      "interference_type": "TAX_LAST_SLOT",
+      "interference_value": 1
+    },
+    {
+      "day": 6,
+      "milestone": 2,
+      "id": "enc_day6_memetic_leak",
+      "title_key": "ENC_DAY6_TITLE",
+      "desc_key": "ENC_DAY6_DESC",
+      "target_score": 52,
+      "interference_type": "STRIKE_ALL_SLOTS",
+      "interference_value": 2
+    },
+    {
+      "day": 7,
+      "milestone": 2,
+      "id": "enc_day7_tax_purge",
+      "title_key": "ENC_DAY7_TITLE",
+      "desc_key": "ENC_DAY7_DESC",
+      "target_score": 60,
+      "interference_type": "TAX_BUDGET",
+      "interference_value": 2
+    },
+    {
+      "day": 8,
+      "milestone": 2,
+      "id": "enc_day8_hq_boss",
+      "title_key": "ENC_DAY8_TITLE",
+      "desc_key": "ENC_DAY8_DESC",
+      "target_score": 72,
+      "interference_type": "BOSS_AUDIT_SHIELD",
+      "interference_value": 6
+    }
+  ]
+}

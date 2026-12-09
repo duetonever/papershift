@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "daily_rules": [
+    {
+      "id": "rule_audit_blue_circle",
+      "rule_type": "DEPT_STAMP",
+      "conflict_group": "stamp_audit",
+      "target_dept": "AUDIT",
+      "param": { "color": "blue", "shape": "circle" },
+      "min_day": 1,
+      "desc_key": "RULE_AUDIT_BLUE_CIRCLE"
+    },
+    {
+      "id": "rule_comply_red_circle",
+      "rule_type": "DEPT_STAMP",
+      "conflict_group": "stamp_comply",
+      "target_dept": "COMPLY",
+      "param": { "color": "red", "shape": "circle" },
+      "min_day": 1,
+      "desc_key": "RULE_COMPLY_RED_CIRCLE"
+    },
+    {
+      "id": "rule_sec_green_circle",
+      "rule_type": "DEPT_STAMP",
+      "conflict_group": "stamp_sec",
+      "target_dept": "SEC",
+      "param": { "color": "green", "shape": "circle" },
+      "min_day": 1,
+      "desc_key": "RULE_SEC_GREEN_CIRCLE"
+    },
+    {
+      "id": "rule_ban_last_4",
+      "rule_type": "BAN_BADGE_LAST_DIGIT",
+      "conflict_group": "badge_last",
+      "target_dept": "",
+      "param": "4",
+      "min_day": 2,
+      "desc_key": "RULE_BAN_LAST_4"
+    },
+    {
+      "id": "rule_ban_last_0",
+      "rule_type": "BAN_BADGE_LAST_DIGIT",
+      "conflict_group": "badge_last",
+      "target_dept": "",
+      "param": "0",
+      "min_day": 2,
+      "desc_key": "RULE_BAN_LAST_0"
+    },
+    {
+      "id": "rule_ban_last_7",
+      "rule_type": "BAN_BADGE_LAST_DIGIT",
+      "conflict_group": "badge_last",
+      "target_dept": "",
+      "param": "7",
+      "min_day": 2,
+      "desc_key": "RULE_BAN_LAST_7"
+    },
+    {
+      "id": "rule_ban_first_9",
+      "rule_type": "BAN_BADGE_FIRST_DIGIT",
+      "conflict_group": "badge_first",
+      "target_dept": "",
+      "param": "9",
+      "min_day": 2,
+      "desc_key": "RULE_BAN_FIRST_9"
+    },
+    {
+      "id": "rule_ban_first_6",
+      "rule_type": "BAN_BADGE_FIRST_DIGIT",
+      "conflict_group": "badge_first",
+      "target_dept": "",
+      "param": "6",
+      "min_day": 3,
+      "desc_key": "RULE_BAN_FIRST_6"
+    },
+    {
+      "id": "rule_min_expiry_2028",
+      "rule_type": "MIN_EXPIRY_YEAR",
+      "conflict_group": "expiry_year",
+      "target_dept": "",
+      "param": 2028,
+      "min_day": 2,
+      "desc_key": "RULE_MIN_EXPIRY_2028"
+    },
+    {
+      "id": "rule_min_expiry_2029",
+      "rule_type": "MIN_EXPIRY_YEAR",
+      "conflict_group": "expiry_year",
+      "target_dept": "",
+      "param": 2029,
+      "min_day": 3,
+      "desc_key": "RULE_MIN_EXPIRY_2029"
+    },
+    {
+      "id": "rule_audit_even_badge",
+      "rule_type": "BADGE_PARITY",
+      "conflict_group": "badge_parity",
+      "target_dept": "AUDIT",
+      "param": "even",
+      "min_day": 3,
+      "desc_key": "RULE_AUDIT_EVEN_BADGE"
+    },
+    {
+      "id": "rule_sec_odd_badge",
+      "rule_type": "BADGE_PARITY",
+      "conflict_group": "badge_parity",
+      "target_dept": "SEC",
+      "param": "odd",
+      "min_day": 4,
+      "desc_key": "RULE_SEC_ODD_BADGE"
+    }
+  ]
+}

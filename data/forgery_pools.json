@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "current_date": "2026-12",
+  "official_org_key": "ORG_OFFICIAL",
+  "dept_stamps": {
+    "AUDIT": { "color": "blue", "shape": "circle", "prefix": "AUD" },
+    "COMPLY": { "color": "red", "shape": "circle", "prefix": "LEG" },
+    "SEC": { "color": "green", "shape": "circle", "prefix": "SEC" },
+    "PANTRY": { "color": "amber", "shape": "circle", "prefix": "PAN" },
+    "ARCHIVE": { "color": "purple", "shape": "circle", "prefix": "ARC" }
+  },
+  "forgery_types": [
+    { "id": "STAMP_ANOMALY", "unlock_day": 1 },
+    { "id": "INVALID_DATE", "unlock_day": 1 },
+    { "id": "DAILY_RULE_VIOLATION", "unlock_day": 2 },
+    { "id": "DEPT_BADGE_MISMATCH", "unlock_day": 3 },
+    { "id": "SEMANTIC_ABSURDITY", "unlock_day": 4 },
+    { "id": "HIGH_PAY_BAIT", "unlock_day": 1 }
+  ],
+  "invalid_dates": [
+    "1999-02-30",
+    "2020-02-30",
+    "2021-04-31",
+    "2022-13-01",
+    "2019-11-15",
+    "2024-06-01",
+    "2025-01-12",
+    "2023-02-29"
+  ],
+  "fake_org_keys": [
+    "ORG_FAKE_CAFETERIA",
+    "ORG_FAKE_HUMAN",
+    "ORG_FAKE_CAT",
+    "ORG_FAKE_MOON",
+    "ORG_FAKE_TENTACLE"
+  ],
+  "stamp_colors": ["blue", "red", "green", "purple"],
+  "stamp_shapes": ["circle", "square"]
+}
