@@ -22,7 +22,7 @@ const FAIL_EMERGENCY_STIPEND: int = 4
 
 var phase: Phase = Phase.SHOP_AND_ARRANGE
 var day: int = 1
-var max_days: int = 4
+var max_days: int = 8
 var budget: int = STARTING_BUDGET
 var reputation: int = MAX_REPUTATION
 var reject_stamps_left: int = BASE_REJECT_STAMPS
@@ -40,7 +40,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _data: DataLoader = null
 
 
-func start_new_run(data: DataLoader, seed_val: int = 0, run_max_days: int = 4) -> void:
+func start_new_run(data: DataLoader, seed_val: int = 0, run_max_days: int = 8) -> void:
 	_data = data
 	run_seed = seed_val if seed_val != 0 else int(Time.get_unix_time_from_system())
 	_rng.seed = run_seed
@@ -64,7 +64,24 @@ func _begin_day() -> void:
 	active_rules = ShopGenerator.pick_daily_rules(day, _data, _rng)
 	current_encounter = _data.get_encounter_for_day(day)
 	shop_offers = ShopGenerator.generate_shop(day, true, active_rules, _data, _rng)
+	_apply_archive_clues()
 	phase = Phase.SHOP_AND_ARRANGE
+
+
+func _apply_archive_clues() -> void:
+	for offer: Dictionary in shop_offers:
+		offer["clue_field"] = ""
+	var syn_counts: Dictionary = get_active_synergies()
+	if int(syn_counts.get("ARCHIVE", 0)) < 2:
+		return
+	# 2-Archive automatically marks 1 suspicious field red per shop refresh.
+	for offer: Dictionary in shop_offers:
+		if bool(offer.get("processed", false)):
+			continue
+		var clue: String = ForgeryValidator.get_clue_field(offer, active_rules, _data.forgery_pools)
+		if clue != "":
+			offer["clue_field"] = clue
+			return
 
 
 func reroll_shop() -> Dictionary:
@@ -75,6 +92,7 @@ func reroll_shop() -> Dictionary:
 	budget -= REROLL_COST
 	rerolls_today += 1
 	shop_offers = ShopGenerator.generate_shop(day, false, active_rules, _data, _rng)
+	_apply_archive_clues()
 	return {"ok": true, "msg_key": ""}
 
 
@@ -99,7 +117,12 @@ func hire_candidate(shop_index: int) -> Dictionary:
 	var hired_unit: Dictionary = offer.duplicate(true)
 	hired_unit.erase("shop_index")
 	hired_unit.erase("processed")
+	hired_unit.erase("clue_field")
+	if not hired_unit.has("coffee_bonus"):
+		hired_unit["coffee_bonus"] = 0
 	slots[empty_idx] = hired_unit
+	# Recompute 2-Archive clue immediately if hiring just activated 2-Archive!
+	_apply_archive_clues()
 	return {
 		"ok": true,
 		"slot": empty_idx,
@@ -174,6 +197,7 @@ func fire_unit(slot_idx: int) -> Dictionary:
 		return {"ok": false, "msg_key": "MSG_INVALID_INDEX"}
 	var name_key: String = String(slots[slot_idx].get("name_key", ""))
 	slots[slot_idx] = {}
+	_apply_archive_clues()
 	return {"ok": true, "name_key": name_key, "msg_key": "MSG_FIRED"}
 
 
@@ -202,6 +226,14 @@ func finish_battle_playback() -> void:
 	var b_delta: int = int(last_battle_result.get("budget_delta", 0))
 	var r_delta: int = int(last_battle_result.get("reputation_delta", 0))
 	var victory: bool = bool(last_battle_result.get("victory", false))
+
+	# Persist permanent PANTRY coffee bonuses onto the actual roster units!
+	var coffee_deltas: Array = last_battle_result.get("slot_coffee_deltas", [])
+	for i: int in range(mini(SLOT_COUNT, coffee_deltas.size())):
+		var delta_c: int = int(coffee_deltas[i])
+		if delta_c > 0 and not slots[i].is_empty():
+			slots[i]["coffee_bonus"] = int(slots[i].get("coffee_bonus", 0)) + delta_c
+			slots[i]["power"] = int(slots[i].get("power", 0)) + delta_c
 
 	budget = maxi(0, budget + b_delta)
 	reputation = maxi(0, reputation + r_delta)
@@ -268,7 +300,7 @@ func from_save_dict(save_dict: Dictionary, data: DataLoader) -> bool:
 	_data = data
 	phase = int(save_dict.get("phase", int(Phase.SHOP_AND_ARRANGE))) as Phase
 	day = int(save_dict.get("day", 1))
-	max_days = int(save_dict.get("max_days", 4))
+	max_days = int(save_dict.get("max_days", 8))
 	budget = int(save_dict.get("budget", STARTING_BUDGET))
 	reputation = int(save_dict.get("reputation", MAX_REPUTATION))
 	reject_stamps_left = int(save_dict.get("reject_stamps_left", BASE_REJECT_STAMPS))

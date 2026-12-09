@@ -29,6 +29,24 @@
       "desc_key": "RULE_SEC_GREEN_CIRCLE"
     },
     {
+      "id": "rule_pantry_amber_circle",
+      "rule_type": "DEPT_STAMP",
+      "conflict_group": "stamp_pantry",
+      "target_dept": "PANTRY",
+      "param": { "color": "amber", "shape": "circle" },
+      "min_day": 2,
+      "desc_key": "RULE_PANTRY_AMBER_CIRCLE"
+    },
+    {
+      "id": "rule_archive_purple_circle",
+      "rule_type": "DEPT_STAMP",
+      "conflict_group": "stamp_archive",
+      "target_dept": "ARCHIVE",
+      "param": { "color": "purple", "shape": "circle" },
+      "min_day": 2,
+      "desc_key": "RULE_ARCHIVE_PURPLE_CIRCLE"
+    },
+    {
       "id": "rule_ban_last_4",
       "rule_type": "BAN_BADGE_LAST_DIGIT",
       "conflict_group": "badge_last",
@@ -52,7 +70,7 @@
       "conflict_group": "badge_last",
       "target_dept": "",
       "param": "7",
-      "min_day": 2,
+      "min_day": 3,
       "desc_key": "RULE_BAN_LAST_7"
     },
     {
@@ -65,15 +83,6 @@
       "desc_key": "RULE_BAN_FIRST_9"
     },
     {
-      "id": "rule_ban_first_6",
-      "rule_type": "BAN_BADGE_FIRST_DIGIT",
-      "conflict_group": "badge_first",
-      "target_dept": "",
-      "param": "6",
-      "min_day": 3,
-      "desc_key": "RULE_BAN_FIRST_6"
-    },
-    {
       "id": "rule_min_expiry_2028",
       "rule_type": "MIN_EXPIRY_YEAR",
       "conflict_group": "expiry_year",
@@ -83,21 +92,12 @@
       "desc_key": "RULE_MIN_EXPIRY_2028"
     },
     {
-      "id": "rule_min_expiry_2029",
-      "rule_type": "MIN_EXPIRY_YEAR",
-      "conflict_group": "expiry_year",
-      "target_dept": "",
-      "param": 2029,
-      "min_day": 3,
-      "desc_key": "RULE_MIN_EXPIRY_2029"
-    },
-    {
       "id": "rule_audit_even_badge",
       "rule_type": "BADGE_PARITY",
       "conflict_group": "badge_parity",
       "target_dept": "AUDIT",
       "param": "even",
-      "min_day": 3,
+      "min_day": 4,
       "desc_key": "RULE_AUDIT_EVEN_BADGE"
     },
     {
@@ -106,7 +106,7 @@
       "conflict_group": "badge_parity",
       "target_dept": "SEC",
       "param": "odd",
-      "min_day": 4,
+      "min_day": 5,
       "desc_key": "RULE_SEC_ODD_BADGE"
     }
   ]

@@ -32,8 +32,9 @@
     "ORG_FAKE_HUMAN",
     "ORG_FAKE_CAT",
     "ORG_FAKE_MOON",
-    "ORG_FAKE_TENTACLE"
+    "ORG_FAKE_TENTACLE",
+    "ORG_FAKE_GHOST_HR"
   ],
-  "stamp_colors": ["blue", "red", "green", "purple"],
+  "stamp_colors": ["blue", "red", "green", "amber", "purple"],
   "stamp_shapes": ["circle", "square"]
 }

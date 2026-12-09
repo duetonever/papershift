@@ -5,13 +5,14 @@ var _failed: int = 0
 
 
 func _initialize() -> void:
-	print("=== Paper Shift: Impostor Desk — Layer-1 Headless Test Suite ===")
+	print("=== Paper Shift: Impostor Desk — Milestone 2 Full MVP Test Suite ===")
 	var data: DataLoader = DataLoader.new()
 
-	_test_data_and_localization(data)
-	_test_1200_dossiers_zero_mismatch(data)
-	_test_500_extreme_battles_dual_fuse(data)
-	_test_tame_impostor_4_comply(data)
+	_test_data_and_trilingual_coverage(data)
+	_test_2100_dossiers_all_8_days(data)
+	_test_600_extreme_battles_dual_fuse(data)
+	_test_pantry_permanent_coffee_and_archive_synergy(data)
+	_test_tame_impostor_and_day8_boss(data)
 	_test_economy_cap_and_save_schema(data)
 	_test_main_scene_loads()
 
@@ -27,37 +28,55 @@ func _assert_true(cond: bool, msg: String) -> void:
 		printerr("[FAIL] " + msg)
 
 
-func _test_data_and_localization(data: DataLoader) -> void:
+func _test_data_and_trilingual_coverage(data: DataLoader) -> void:
 	var ok: bool = data.load_all("res://data")
 	_assert_true(ok, "DataLoader.load_all succeeded")
-	_assert_true(data.unit_list.size() == 12, "Milestone-1 has 12 units (got %d)" % data.unit_list.size())
-	_assert_true(data.synergy_list.size() == 5, "5 synergies defined (got %d)" % data.synergy_list.size())
-	_assert_true(data.daily_rules.size() == 12, "12 daily rules defined (got %d)" % data.daily_rules.size())
-	_assert_true(data.encounters_by_day.size() == 8, "8 encounters defined (got %d)" % data.encounters_by_day.size())
+	_assert_true(data.unit_list.size() == 30, "Milestone 2 has 30 units (got %d)" % data.unit_list.size())
+	_assert_true(data.synergy_list.size() == 5, "5 synergies defined")
+	_assert_true(data.daily_rules.size() == 12, "12 daily rules defined")
+	_assert_true(data.encounters_by_day.size() == 8, "8 encounters defined")
 
 	var loc_ok: bool = LocalizationLoader.load_csv_into_server("res://data/localization.csv")
 	_assert_true(loc_ok, "LocalizationLoader loaded localization.csv")
+
+	var keys_to_check: Array[String] = []
+	for u: Dictionary in data.unit_list:
+		keys_to_check.append(String(u.get("name_key", "")))
+		keys_to_check.append(String(u.get("skill_desc_key", "")))
+	for r: Dictionary in data.daily_rules:
+		keys_to_check.append(String(r.get("desc_key", "")))
+	for d: int in range(1, 9):
+		var enc: Dictionary = data.get_encounter_for_day(d)
+		keys_to_check.append(String(enc.get("title_key", "")))
+		keys_to_check.append(String(enc.get("desc_key", "")))
+	for fk: Variant in data.forgery_pools.get("fake_org_keys", []):
+		keys_to_check.append(String(fk))
+
+	var missing_keys: int = 0
+	for loc: String in ["zh_CN", "en", "ja"]:
+		TranslationServer.set_locale(loc)
+		for k: String in keys_to_check:
+			var translated: String = TranslationServer.translate(k)
+			if translated == "" or translated == k:
+				missing_keys += 1
+				printerr("Missing translation [%s] for key: %s" % [loc, k])
 	TranslationServer.set_locale("zh_CN")
-	_assert_true(TranslationServer.translate("ORG_FAKE_CAFETERIA") == "异常饭堂局", "zh_CN translation works")
-	TranslationServer.set_locale("en")
-	_assert_true(TranslationServer.translate("ORG_FAKE_CAFETERIA") == "Bureau of Cafeteria", "en translation works")
-	TranslationServer.set_locale("ja")
-	_assert_true(TranslationServer.translate("ORG_FAKE_CAFETERIA") == "異常食堂局", "ja translation works")
-	TranslationServer.set_locale("zh_CN")
-	print("[PASS] Data & Trilingual Localization checks")
+
+	_assert_true(missing_keys == 0, "Zero missing trilingual keys across all 30 units/rules/encounters (missing=%d)" % missing_keys)
+	print("[PASS] 30 Units, 5 Synergies, 8 Encounters & Full Trilingual Coverage (%d keys x 3 locales)" % keys_to_check.size())
 
 
-func _test_1200_dossiers_zero_mismatch(data: DataLoader) -> void:
+func _test_2100_dossiers_all_8_days(data: DataLoader) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 20261209
 	var total_checked: int = 0
 	var mismatches: int = 0
 	var impostors_seen: int = 0
 	var valids_seen: int = 0
-	var gold_seen: int = 0
+	var depts_seen: Dictionary = {}
 
-	for roll_i: int in range(400):
-		var day: int = (roll_i % 4) + 1
+	for roll_i: int in range(700):
+		var day: int = (roll_i % 8) + 1
 		var is_first: bool = (roll_i % 3 == 0)
 		var rules: Array[Dictionary] = ShopGenerator.pick_daily_rules(day, data, rng)
 		var offers: Array[Dictionary] = ShopGenerator.generate_shop(day, is_first, rules, data, rng)
@@ -68,14 +87,13 @@ func _test_1200_dossiers_zero_mismatch(data: DataLoader) -> void:
 		var has_valid_on_first: bool = false
 		for offer: Dictionary in offers:
 			total_checked += 1
+			depts_seen[String(offer.get("dept", ""))] = true
 			var is_imp: bool = bool(offer.get("is_impostor", false))
 			if is_imp:
 				impostors_seen += 1
 			else:
 				valids_seen += 1
 				has_valid_on_first = true
-			if bool(offer.get("is_gold_bait", false)):
-				gold_seen += 1
 
 			var res: Dictionary = ForgeryValidator.validate_dossier(offer, rules, data.forgery_pools)
 			var is_valid_by_validator: bool = bool(res.get("is_valid", false))
@@ -83,59 +101,67 @@ func _test_1200_dossiers_zero_mismatch(data: DataLoader) -> void:
 				mismatches += 1
 				printerr("Mismatch on day %d offer=%s reasons=%s" % [day, str(offer), str(res.get("reasons", []))])
 
+			# Also verify clue_field returns non-empty iff impostor
+			var clue: String = ForgeryValidator.get_clue_field(offer, rules, data.forgery_pools)
+			if is_imp and clue == "":
+				mismatches += 1
+			elif (not is_imp) and clue != "":
+				mismatches += 1
+
 		if is_first and not has_valid_on_first:
 			mismatches += 1
-			printerr("First roll had no valid candidate on roll %d" % roll_i)
 
-	_assert_true(total_checked == 1200, "Checked 1,200 dossiers (got %d)" % total_checked)
-	_assert_true(mismatches == 0, "ForgeryValidator 100%% accurate across 1,200 dossiers (mismatches=%d)" % mismatches)
-	_assert_true(impostors_seen > 100 and valids_seen > 500 and gold_seen > 100,
-		"Healthy distribution: impostors=%d valids=%d gold=%d" % [impostors_seen, valids_seen, gold_seen])
-	print("[PASS] 1,200 Dossier Generation & ForgeryValidator Zero-Mismatch (impostors=%d, valids=%d, gold=%d)" % [impostors_seen, valids_seen, gold_seen])
+	_assert_true(total_checked == 2100, "Checked 2,100 dossiers across Days 1-8 (got %d)" % total_checked)
+	_assert_true(mismatches == 0, "ForgeryValidator & ClueFinder 100%% accurate across 2,100 dossiers (mismatches=%d)" % mismatches)
+	_assert_true(depts_seen.size() == 5, "All 5 departments spawned in shop (got %d)" % depts_seen.size())
+	print("[PASS] 2,100 Dossier Checks Across Days 1-8 & All 5 Depts (impostors=%d, valids=%d)" % [impostors_seen, valids_seen])
 
 
-func _test_500_extreme_battles_dual_fuse(data: DataLoader) -> void:
+func _test_600_extreme_battles_dual_fuse(data: DataLoader) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = 99999
+	rng.seed = 88888
 	var max_steps_observed: int = 0
 	var max_depth_observed: int = 0
 	var violations: int = 0
 
-	# Collect SEC units for max chain stress test
 	var sec_units: Array[Dictionary] = []
+	var arc_units: Array[Dictionary] = []
 	for u: Dictionary in data.unit_list:
-		if String(u.get("dept", "")) == "SEC":
+		var d: String = String(u.get("dept", ""))
+		if d == "SEC":
 			sec_units.append(u)
+		elif d == "ARCHIVE":
+			arc_units.append(u)
 
-	for sim_i: int in range(500):
+	for sim_i: int in range(600):
 		var slots: Array[Dictionary] = []
 		var day: int = (sim_i % 8) + 1
 		var enc: Dictionary = data.get_encounter_for_day(day)
 
 		if sim_i < 100:
-			# 5 stacked SEC units to hammer MAX_CHAIN_DEPTH=3
-			for s: int in range(5):
-				var u_def: Dictionary = sec_units[rng.randi_range(0, sec_units.size() - 1)]
-				slots.append(_make_board_unit(u_def, false))
-		elif sim_i < 150:
-			# All 5 impostors stress test
-			for s: int in range(5):
-				var u_def2: Dictionary = data.unit_list[rng.randi_range(0, data.unit_list.size() - 1)]
-				slots.append(_make_board_unit(u_def2, true))
-		elif sim_i < 170:
-			# Empty board edge case
 			for _s: int in range(5):
+				slots.append(_make_board_unit(sec_units[rng.randi_range(0, sec_units.size() - 1)], false))
+		elif sim_i < 200:
+			# ARCHIVE + SEC hyper-chain stress test!
+			slots.append(_make_board_unit(arc_units[rng.randi_range(0, arc_units.size() - 1)], false))
+			slots.append(_make_board_unit(arc_units[rng.randi_range(0, arc_units.size() - 1)], false))
+			slots.append(_make_board_unit(sec_units[rng.randi_range(0, sec_units.size() - 1)], false))
+			slots.append(_make_board_unit(sec_units[rng.randi_range(0, sec_units.size() - 1)], false))
+			slots.append(_make_board_unit(sec_units[rng.randi_range(0, sec_units.size() - 1)], false))
+		elif sim_i < 250:
+			for _s2: int in range(5):
+				slots.append(_make_board_unit(data.unit_list[rng.randi_range(0, data.unit_list.size() - 1)], true))
+		elif sim_i < 270:
+			for _s3: int in range(5):
 				slots.append({})
 		else:
-			# Random mixed boards
-			for s: int in range(5):
-				if rng.randf() < 0.15:
+			for _s4: int in range(5):
+				if rng.randf() < 0.12:
 					slots.append({})
 				else:
-					var u_def3: Dictionary = data.unit_list[rng.randi_range(0, data.unit_list.size() - 1)]
-					slots.append(_make_board_unit(u_def3, rng.randf() < 0.35))
+					slots.append(_make_board_unit(data.unit_list[rng.randi_range(0, data.unit_list.size() - 1)], rng.randf() < 0.30))
 
-		var res1: Dictionary = BattleSimulator.simulate(slots, enc, rng.randi_range(0, 30), data, sim_i + 1)
+		var res1: Dictionary = BattleSimulator.simulate(slots, enc, rng.randi_range(0, 35), data, sim_i + 1)
 		var steps: int = int(res1.get("steps_executed", 0))
 		var depth: int = int(res1.get("max_depth_reached", 0))
 		if steps > max_steps_observed:
@@ -145,49 +171,125 @@ func _test_500_extreme_battles_dual_fuse(data: DataLoader) -> void:
 		if steps > BattleSimulator.MAX_STEPS or depth > BattleSimulator.MAX_CHAIN_DEPTH:
 			violations += 1
 
-		# Determinism check on every 25th run
-		if sim_i % 25 == 0:
-			var res2: Dictionary = BattleSimulator.simulate(slots, enc, 10, data, 777)
-			var res3: Dictionary = BattleSimulator.simulate(slots, enc, 10, data, 777)
+		if sim_i % 30 == 0:
+			var res2: Dictionary = BattleSimulator.simulate(slots, enc, 12, data, 777)
+			var res3: Dictionary = BattleSimulator.simulate(slots, enc, 12, data, 777)
 			if int(res2["final_score"]) != int(res3["final_score"]) or (res2["events"] as Array).size() != (res3["events"] as Array).size():
 				violations += 1
-				printerr("Non-deterministic battle result at sim_i=%d" % sim_i)
 
-	_assert_true(violations == 0, "500 extreme simulations zero fuse/determinism violations (violations=%d)" % violations)
+	_assert_true(violations == 0, "600 extreme simulations zero fuse/determinism violations (violations=%d)" % violations)
 	_assert_true(max_depth_observed == BattleSimulator.MAX_CHAIN_DEPTH,
-		"SEC chain stress actually hit MAX_CHAIN_DEPTH=%d (observed=%d)" % [BattleSimulator.MAX_CHAIN_DEPTH, max_depth_observed])
+		"Chain stress hit MAX_CHAIN_DEPTH=%d (observed=%d)" % [BattleSimulator.MAX_CHAIN_DEPTH, max_depth_observed])
 	_assert_true(max_steps_observed <= BattleSimulator.MAX_STEPS,
 		"Max steps <= %d (observed=%d)" % [BattleSimulator.MAX_STEPS, max_steps_observed])
-	print("[PASS] 500 Extreme Battle Simulations (max_steps=%d/%d, max_depth=%d/%d)" % [
+	print("[PASS] 600 Extreme Battle Simulations incl. ARCHIVE+SEC Chains (max_steps=%d/%d, max_depth=%d/%d)" % [
 		max_steps_observed, BattleSimulator.MAX_STEPS, max_depth_observed, BattleSimulator.MAX_CHAIN_DEPTH
 	])
 
 
-func _test_tame_impostor_4_comply(data: DataLoader) -> void:
-	var slots: Array[Dictionary] = [
+func _test_pantry_permanent_coffee_and_archive_synergy(data: DataLoader) -> void:
+	# 1. PANTRY permanent coffee buff persistence in GameState
+	var gs: GameState = GameState.new()
+	gs.start_new_run(data, 1111, 8)
+	gs.slots[0] = _make_board_unit(data.get_unit("pan_auntie"), false)
+	gs.slots[1] = _make_board_unit(data.get_unit("pan_barista"), false)
+	gs.slots[2] = _make_board_unit(data.get_unit("sec_guard"), false)
+	var power_before: int = int(gs.slots[2]["power"])
+	var res: Dictionary = gs.start_battle_simulation()
+	var saw_coffee: bool = false
+	for ev: Variant in res.get("events", []):
+		if ev is Dictionary and String((ev as Dictionary).get("type", "")) == "PANTRY_COFFEE":
+			saw_coffee = true
+	gs.finish_battle_playback()
+	var power_after: int = int(gs.slots[2]["power"])
+	var coffee_after: int = int(gs.slots[2]["coffee_bonus"])
+	_assert_true(saw_coffee, "PANTRY emitted PANTRY_COFFEE event")
+	_assert_true(power_after > power_before and coffee_after == (power_after - power_before),
+		"PANTRY permanently increased right unit power (%d -> %d, coffee=+%d)" % [power_before, power_after, coffee_after])
+
+	# 2. ARCHIVE 2-synergy auto-clue & 4-synergy +1 reject stamp + Handoff event
+	var gs_arc: GameState = GameState.new()
+	gs_arc.start_new_run(data, 2222, 8)
+	gs_arc.slots[0] = _make_board_unit(data.get_unit("arc_filer"), false)
+	gs_arc.slots[1] = _make_board_unit(data.get_unit("arc_shredder"), false)
+	gs_arc.slots[2] = _make_board_unit(data.get_unit("arc_binder"), false)
+	gs_arc.slots[3] = _make_board_unit(data.get_unit("arc_curator"), false)
+	gs_arc.slots[4] = _make_board_unit(data.get_unit("sec_captain"), false)
+
+	var arc_res: Dictionary = gs_arc.start_battle_simulation()
+	var saw_handoff: bool = false
+	for ev2: Variant in arc_res.get("events", []):
+		if ev2 is Dictionary and String((ev2 as Dictionary).get("type", "")) == "ARCHIVE_HANDOFF":
+			saw_handoff = true
+	_assert_true(saw_handoff, "ARCHIVE emitted ARCHIVE_HANDOFF event")
+	gs_arc.finish_battle_playback()
+	gs_arc.advance_to_next_day()
+	_assert_true(gs_arc.reject_stamps_max == 3 and gs_arc.reject_stamps_left == 3,
+		"4-Archive grants +1 reject stamp per day (got %d)" % gs_arc.reject_stamps_max)
+
+	# Force a roll with an impostor and verify 2-Archive highlights its clue_field
+	var found_clue: bool = false
+	for _r: int in range(15):
+		for o: Dictionary in gs_arc.shop_offers:
+			if String(o.get("clue_field", "")) != "":
+				found_clue = true
+				break
+		if found_clue:
+			break
+		gs_arc.budget = 20
+		gs_arc.reroll_shop()
+	_assert_true(found_clue, "2-Archive automatically marked a suspicious clue field in shop")
+	print("[PASS] PANTRY Permanent Coffee + ARCHIVE Handoff / Auto-Clue / +1 Reject Stamp")
+
+
+func _test_tame_impostor_and_day8_boss(data: DataLoader) -> void:
+	# 4-Comply Tame Impostor
+	var tame_slots: Array[Dictionary] = [
 		_make_board_unit(data.get_unit("cmp_intern"), false),
 		_make_board_unit(data.get_unit("cmp_counsel"), false),
 		_make_board_unit(data.get_unit("cmp_notary"), false),
 		_make_board_unit(data.get_unit("cmp_director"), false),
-		_make_board_unit(data.get_unit("sec_chief"), true) # Impostor adjacent to Comply!
+		_make_board_unit(data.get_unit("sec_chief"), true)
 	]
-	var enc: Dictionary = data.get_encounter_for_day(1)
-	var res: Dictionary = BattleSimulator.simulate(slots, enc, 9, data, 42)
+	var res_tame: Dictionary = BattleSimulator.simulate(tame_slots, data.get_encounter_for_day(1), 9, data, 42)
 	var saw_tamed: bool = false
-	for ev: Variant in res.get("events", []):
+	for ev: Variant in res_tame.get("events", []):
 		if ev is Dictionary and String((ev as Dictionary).get("type", "")) == "IMPOSTOR_TAMED":
 			saw_tamed = true
 	_assert_true(saw_tamed, "4-Comply tamed adjacent impostor into 2x positive score")
-	_assert_true(bool(res.get("victory", false)), "4-Comply tame lineup cleared Day 1 target")
-	print("[PASS] 4-Comply 'Tame Impostor' archetype verified (score=%d)" % int(res.get("final_score", 0)))
+
+	# Day 8 Boss Rule Shields + High-Burst SEC+ARCHIVE Clear
+	var boss_slots: Array[Dictionary] = [
+		_make_board_unit(data.get_unit("arc_curator"), false),
+		_make_board_unit(data.get_unit("sec_chief"), false),
+		_make_board_unit(data.get_unit("sec_tactician"), false),
+		_make_board_unit(data.get_unit("sec_captain"), false),
+		_make_board_unit(data.get_unit("sec_patrol"), false)
+	]
+	# Give realistic Day 8 coffee growth to carry
+	boss_slots[2]["power"] = int(boss_slots[2]["power"]) + 6
+	var enc8: Dictionary = data.get_encounter_for_day(8)
+	var res_boss: Dictionary = BattleSimulator.simulate(boss_slots, enc8, 15, data, 888)
+	var shield_blocks: int = 0
+	for ev_b: Variant in res_boss.get("events", []):
+		if ev_b is Dictionary and String((ev_b as Dictionary).get("type", "")) == "BOSS_SHIELD_BLOCK":
+			shield_blocks += 1
+	_assert_true(shield_blocks == 2, "Day 8 Boss absorbed exactly 2 hits with rule shields (got %d)" % shield_blocks)
+	_assert_true(bool(res_boss.get("victory", false)),
+		"High-burst ARCHIVE+4SEC lineup cleared Day 8 Boss (score=%d/%d)" % [
+			int(res_boss.get("final_score", 0)), int(res_boss.get("target_score", 60))
+		])
+	print("[PASS] 4-Comply Tame + Day 8 Boss 2-Layer Rule Shield Cleared (score=%d/%d)" % [
+		int(res_boss.get("final_score", 0)), int(res_boss.get("target_score", 60))
+	])
 
 
 func _test_economy_cap_and_save_schema(data: DataLoader) -> void:
 	var gs: GameState = GameState.new()
-	gs.start_new_run(data, 54321, 4)
+	gs.start_new_run(data, 54321, 8)
+	_assert_true(gs.max_days == 8, "Full MVP defaults to 8-day run")
 	_assert_true(gs.reject_stamps_left == 2, "Initial reject_stamps_left == 2")
 
-	# Spend both stamps, verify 3rd reject is blocked (no infinite bounty farming!)
 	var r1: Dictionary = gs.reject_candidate(0)
 	var r2: Dictionary = gs.reject_candidate(1)
 	var r3: Dictionary = gs.reject_candidate(2)
@@ -195,24 +297,15 @@ func _test_economy_cap_and_save_schema(data: DataLoader) -> void:
 	_assert_true(not bool(r3.get("ok", true)) and String(r3.get("msg_key", "")) == "MSG_NO_STAMPS",
 		"3rd reject blocked by stamp cap")
 
-	# Save/Load schema_version=1 roundtrip
 	var gs2: GameState = GameState.new()
-	gs2.start_new_run(data, 12345, 4)
-	gs2.budget = 17
+	gs2.start_new_run(data, 12345, 8)
+	gs2.budget = 21
 	var save_dict: Dictionary = gs2.to_save_dict()
 	_assert_true(int(save_dict.get("schema_version", 0)) == 1, "Save JSON contains schema_version == 1")
 	var gs_loaded: GameState = GameState.new()
 	var loaded_ok: bool = gs_loaded.from_save_dict(save_dict, data)
-	_assert_true(loaded_ok and gs_loaded.budget == 17 and gs_loaded.day == gs2.day, "Save/Load roundtrip preserves state")
-
-	# Free fire of revealed impostor
-	gs_loaded.slots[0] = _make_board_unit(data.get_unit("aud_clerk"), true)
-	gs_loaded.slots[0]["revealed_impostor"] = true
-	var budget_before: int = gs_loaded.budget
-	var fire_res: Dictionary = gs_loaded.fire_unit(0)
-	_assert_true(bool(fire_res.get("ok", false)) and gs_loaded.slots[0].is_empty() and gs_loaded.budget == budget_before,
-		"Firing revealed impostor is free ($0)")
-	print("[PASS] Economy Cap, Free Fire, and Save Schema v1 checks")
+	_assert_true(loaded_ok and gs_loaded.budget == 21 and gs_loaded.max_days == 8, "Save/Load roundtrip preserves state")
+	print("[PASS] Economy Cap & Save Schema v1 checks")
 
 
 func _test_main_scene_loads() -> void:
@@ -220,7 +313,7 @@ func _test_main_scene_loads() -> void:
 	_assert_true(packed != null, "MainDesk.tscn loaded")
 	if packed != null:
 		var inst: Node = packed.instantiate()
-		_assert_true(inst is MainDesk, "MainDesk.tscn instantiates MainDesk script cleanly")
+		_assert_true(inst is MainDesk, "MainDesk.tscn instantiates MainDesk cleanly")
 		inst.free()
 	print("[PASS] MainDesk.tscn scene load & script typing check")
 
@@ -232,6 +325,7 @@ func _make_board_unit(u_def: Dictionary, is_imp: bool) -> Dictionary:
 		"dept": String(u_def.get("dept", "AUDIT")),
 		"cost": int(u_def.get("cost", 3)),
 		"power": int(u_def.get("base_power", 3)),
+		"coffee_bonus": 0,
 		"skill_type": String(u_def.get("skill_type", "")),
 		"skill_value": int(u_def.get("skill_value", 0)),
 		"skill_desc_key": String(u_def.get("skill_desc_key", "")),

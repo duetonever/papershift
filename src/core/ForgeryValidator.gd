@@ -86,6 +86,41 @@ static func validate_dossier(
 	}
 
 
+static func get_clue_field(
+	dossier: Dictionary,
+	active_rules: Array[Dictionary],
+	forgery_pools: Dictionary
+) -> String:
+	var res: Dictionary = validate_dossier(dossier, active_rules, forgery_pools)
+	if bool(res.get("is_valid", true)):
+		return ""
+	var reasons: Array = res.get("reasons", [])
+	if reasons.is_empty():
+		return ""
+	var first_reason: String = String(reasons[0])
+	match first_reason:
+		REASON_STAMP_ANOMALY:
+			return "stamp"
+		REASON_INVALID_DATE:
+			return "expiry"
+		REASON_DEPT_BADGE_MISMATCH:
+			return "badge"
+		REASON_SEMANTIC_ABSURDITY:
+			return "org"
+		REASON_DAILY_RULE_VIOLATION:
+			# Determine whether the violated daily rule is about expiry or badge
+			var current_date: String = String(forgery_pools.get("current_date", "2026-12"))
+			var date_info: Dictionary = parse_and_validate_date(String(dossier.get("expiry_date", "")), current_date)
+			for rule: Dictionary in active_rules:
+				if String(rule.get("rule_type", "")) == "MIN_EXPIRY_YEAR":
+					var min_y: int = int(rule.get("param", 2027))
+					if bool(date_info.get("valid", false)) and int(date_info.get("year", 0)) < min_y:
+						return "expiry"
+			return "badge"
+		_:
+			return "stamp"
+
+
 static func parse_and_validate_date(date_str: String, current_ym: String) -> Dictionary:
 	var parts: PackedStringArray = date_str.split("-")
 	if parts.size() < 2 or parts.size() > 3:

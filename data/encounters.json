@@ -7,9 +7,10 @@
       "id": "enc_day1_punch_jam",
       "title_key": "ENC_DAY1_TITLE",
       "desc_key": "ENC_DAY1_DESC",
-      "target_score": 12,
+      "target_score": 11,
       "interference_type": "NONE",
-      "interference_value": 0
+      "interference_value": 0,
+      "boss_rule_shields": 0
     },
     {
       "day": 2,
@@ -17,9 +18,10 @@
       "id": "enc_day2_blackout",
       "title_key": "ENC_DAY2_TITLE",
       "desc_key": "ENC_DAY2_DESC",
-      "target_score": 20,
+      "target_score": 18,
       "interference_type": "STRIKE_LAST_SLOT",
-      "interference_value": 3
+      "interference_value": 3,
+      "boss_rule_shields": 0
     },
     {
       "day": 3,
@@ -27,9 +29,10 @@
       "id": "enc_day3_fire_drill",
       "title_key": "ENC_DAY3_TITLE",
       "desc_key": "ENC_DAY3_DESC",
-      "target_score": 28,
+      "target_score": 25,
       "interference_type": "STRIKE_SLOT_1",
-      "interference_value": 4
+      "interference_value": 4,
+      "boss_rule_shields": 0
     },
     {
       "day": 4,
@@ -37,9 +40,10 @@
       "id": "enc_day4_journalist",
       "title_key": "ENC_DAY4_TITLE",
       "desc_key": "ENC_DAY4_DESC",
-      "target_score": 36,
+      "target_score": 32,
       "interference_type": "MEDIA_AUDIT",
-      "interference_value": 1
+      "interference_value": 2,
+      "boss_rule_shields": 0
     },
     {
       "day": 5,
@@ -47,9 +51,10 @@
       "id": "enc_day5_layoff",
       "title_key": "ENC_DAY5_TITLE",
       "desc_key": "ENC_DAY5_DESC",
-      "target_score": 44,
+      "target_score": 38,
       "interference_type": "TAX_LAST_SLOT",
-      "interference_value": 1
+      "interference_value": 1,
+      "boss_rule_shields": 0
     },
     {
       "day": 6,
@@ -57,9 +62,10 @@
       "id": "enc_day6_memetic_leak",
       "title_key": "ENC_DAY6_TITLE",
       "desc_key": "ENC_DAY6_DESC",
-      "target_score": 52,
+      "target_score": 44,
       "interference_type": "STRIKE_ALL_SLOTS",
-      "interference_value": 2
+      "interference_value": 2,
+      "boss_rule_shields": 0
     },
     {
       "day": 7,
@@ -67,9 +73,10 @@
       "id": "enc_day7_tax_purge",
       "title_key": "ENC_DAY7_TITLE",
       "desc_key": "ENC_DAY7_DESC",
-      "target_score": 60,
+      "target_score": 52,
       "interference_type": "TAX_BUDGET",
-      "interference_value": 2
+      "interference_value": 2,
+      "boss_rule_shields": 0
     },
     {
       "day": 8,
@@ -77,9 +84,10 @@
       "id": "enc_day8_hq_boss",
       "title_key": "ENC_DAY8_TITLE",
       "desc_key": "ENC_DAY8_DESC",
-      "target_score": 72,
+      "target_score": 60,
       "interference_type": "BOSS_AUDIT_SHIELD",
-      "interference_value": 6
+      "interference_value": 6,
+      "boss_rule_shields": 2
     }
   ]
 }

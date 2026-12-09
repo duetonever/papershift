@@ -16,7 +16,6 @@ static func pick_daily_rules(
 	var selected: Array[Dictionary] = []
 	var used_groups: Dictionary = {}
 
-	# Day 1: 1 stamp reminder rule. Day 2+: 1 stamp reminder + 1 non-stamp rule (2 rules total).
 	var stamp_candidates: Array[Dictionary] = []
 	var other_candidates: Array[Dictionary] = []
 	for rule: Dictionary in data.daily_rules:
@@ -33,9 +32,9 @@ static func pick_daily_rules(
 		selected.append(r)
 		used_groups[String(r.get("conflict_group", ""))] = true
 
-	var target_count: int = 1 if day == 1 else 2
+	var target_count: int = 1 if day == 1 else (2 if day <= 5 else 3)
 	var safety: int = 0
-	while selected.size() < target_count and not other_candidates.is_empty() and safety < 32:
+	while selected.size() < target_count and not other_candidates.is_empty() and safety < 48:
 		safety += 1
 		var idx2: int = rng.randi_range(0, other_candidates.size() - 1)
 		var cand: Dictionary = other_candidates[idx2]
@@ -59,7 +58,6 @@ static func generate_shop(
 	if data.unit_list.is_empty():
 		return offers
 
-	# Guarantee at least 1 genuine candidate on the first roll of each day.
 	var guaranteed_valid_slot: int = rng.randi_range(0, SHOP_SIZE - 1) if is_first_roll else -1
 	var gold_count: int = 0
 
@@ -108,7 +106,6 @@ static func _build_candidate(
 	var official_stamp: Dictionary = dept_stamps.get(dept, {"color": "blue", "shape": "circle", "prefix": "AUD"})
 	var prefix: String = String(official_stamp.get("prefix", String(unit_def.get("badge_prefix", "AUD"))))
 
-	# Respect any active DEPT_STAMP override when generating clean baseline.
 	var stamp_color: String = String(official_stamp.get("color", "blue"))
 	var stamp_shape: String = String(official_stamp.get("shape", "circle"))
 	for rule: Dictionary in active_rules:
@@ -121,8 +118,10 @@ static func _build_candidate(
 
 	var base_cost: int = int(unit_def.get("cost", 3))
 	var base_power: int = int(unit_def.get("base_power", 3))
+	var base_skill_val: int = int(unit_def.get("skill_value", 0))
 	var final_cost: int = maxi(1, base_cost - 1) if is_gold else base_cost
-	var final_power: int = int(ceil(float(base_power) * 1.3)) if is_gold else base_power
+	var final_power: int = int(ceil(float(base_power) * 1.3)) if (is_gold and base_power > 0) else base_power
+	var final_skill_val: int = base_skill_val + (1 if (is_gold and dept == "PANTRY") else 0)
 
 	var valid_badge_num: String = _generate_valid_badge_number(dept, active_rules, rng)
 	var valid_expiry: String = _generate_valid_expiry(dept, active_rules, rng)
@@ -140,8 +139,9 @@ static func _build_candidate(
 		"stamp_upside_down": false,
 		"cost": final_cost,
 		"power": final_power,
+		"coffee_bonus": 0,
 		"skill_type": String(unit_def.get("skill_type", "")),
-		"skill_value": int(unit_def.get("skill_value", 0)),
+		"skill_value": final_skill_val,
 		"skill_desc_key": String(unit_def.get("skill_desc_key", "")),
 		"impostor_betrayal": String(unit_def.get("impostor_betrayal", "DEFECT_SCORE")),
 		"betrayal_value": int(unit_def.get("betrayal_value", 3)),
@@ -149,17 +149,16 @@ static func _build_candidate(
 		"is_gold_bait": is_gold,
 		"is_impostor": is_impostor,
 		"revealed_impostor": false,
-		"processed": false
+		"processed": false,
+		"clue_field": ""
 	}
 
 	if is_impostor:
 		_inject_forgery(dossier, day, active_rules, forgery_pools, rng)
-		# Post-condition safety guarantee: every impostor MUST fail ForgeryValidator.
 		var check: Dictionary = ForgeryValidator.validate_dossier(dossier, active_rules, forgery_pools)
 		if bool(check.get("is_valid", true)):
 			dossier["stamp_upside_down"] = true
 	else:
-		# Post-condition safety guarantee: every valid employee MUST pass ForgeryValidator.
 		var check_valid: Dictionary = ForgeryValidator.validate_dossier(dossier, active_rules, forgery_pools)
 		if not bool(check_valid.get("is_valid", false)):
 			push_error("ShopGenerator: generated valid dossier failed validator: " + str(check_valid.get("reasons", [])))
@@ -172,7 +171,7 @@ static func _generate_valid_badge_number(
 	active_rules: Array[Dictionary],
 	rng: RandomNumberGenerator
 ) -> String:
-	for _attempt: int in range(200):
+	for _attempt: int in range(250):
 		var num: int = rng.randi_range(100, 999)
 		var s: String = str(num)
 		var ok: bool = true
@@ -260,7 +259,7 @@ static func _apply_single_mutation(
 			if mode == 0:
 				dossier["stamp_shape"] = "square" if String(dossier["stamp_shape"]) == "circle" else "circle"
 			elif mode == 1:
-				var colors: Array = forgery_pools.get("stamp_colors", ["blue", "red", "green", "purple"])
+				var colors: Array = forgery_pools.get("stamp_colors", ["blue", "red", "green", "amber", "purple"])
 				var cur_color: String = String(dossier["stamp_color"])
 				var other_colors: Array[String] = []
 				for c: Variant in colors:

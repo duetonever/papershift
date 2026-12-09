@@ -7,6 +7,7 @@ const SAVE_PATH: String = "user://save_v1.json"
 
 var data: DataLoader = DataLoader.new()
 var state: GameState = GameState.new()
+var sfx: SfxSynth = null
 
 var selected_slot_index: int = -1
 var feedback_message: String = ""
@@ -31,6 +32,7 @@ var lbl_shop_header: Label
 var lbl_crisis_header: Label
 var lbl_crisis_title: Label
 var lbl_crisis_target: Label
+var lbl_crisis_boss_shield: Label
 var lbl_crisis_desc: Label
 var lbl_feedback: Label
 var lbl_roster_header: Label
@@ -40,6 +42,7 @@ var btn_reroll: Button
 var btn_start_battle: Button
 var btn_save: Button
 var btn_load: Button
+var btn_mute: Button
 
 var shop_cards_box: HBoxContainer
 var roster_slots_box: HBoxContainer
@@ -53,19 +56,22 @@ var btn_speed: Button
 var btn_skip: Button
 var btn_overlay_action: Button
 
-var slot_panels: Array[PanelContainer] = []
+var slot_panels: Array[RosterSlotCard] = []
 
 
 func _ready() -> void:
 	LocalizationLoader.load_csv_into_server("res://data/localization.csv")
 	TranslationServer.set_locale("zh_CN")
 
+	sfx = SfxSynth.new()
+	add_child(sfx)
+
 	var loaded: bool = data.load_all("res://data")
 	if not loaded:
 		push_error("MainDesk: failed to load /data/*.json")
 		return
 
-	state.start_new_run(data, 0, 4)
+	state.start_new_run(data, 0, 8)
 	_build_layout()
 	_refresh_all()
 
@@ -101,7 +107,7 @@ func _build_layout() -> void:
 	root_margin.add_child(main_vbox)
 
 	# ---------------------------------------------------------
-	# ZONE 1: TOP BAR (Status + Daily Directives + Lang/Save)
+	# ZONE 1: TOP BAR (Status + Daily Directives + Lang/Save/SFX)
 	# ---------------------------------------------------------
 	var top_panel: PanelContainer = _make_panel(Color("#1E293B"), Color("#334155"), 2, 10)
 	main_vbox.add_child(top_panel)
@@ -111,7 +117,7 @@ func _build_layout() -> void:
 	top_panel.add_child(top_vbox)
 
 	var status_row: HBoxContainer = HBoxContainer.new()
-	status_row.add_theme_constant_override("separation", 24)
+	status_row.add_theme_constant_override("separation", 20)
 	top_vbox.add_child(status_row)
 
 	lbl_day = _make_label(22, Color("#F8FAFC"))
@@ -130,24 +136,29 @@ func _build_layout() -> void:
 	for loc_pair: Array in [["中", "zh_CN"], ["EN", "en"], ["日", "ja"]]:
 		var lb: Button = Button.new()
 		lb.text = String(loc_pair[0])
-		lb.custom_minimum_size = Vector2(52, 36)
+		lb.custom_minimum_size = Vector2(48, 36)
 		var loc_code: String = String(loc_pair[1])
 		lb.pressed.connect(func() -> void: _set_language(loc_code))
 		status_row.add_child(lb)
 
+	btn_mute = Button.new()
+	btn_mute.custom_minimum_size = Vector2(88, 36)
+	btn_mute.pressed.connect(_on_mute_pressed)
+	status_row.add_child(btn_mute)
+
 	btn_save = Button.new()
-	btn_save.custom_minimum_size = Vector2(76, 36)
+	btn_save.custom_minimum_size = Vector2(72, 36)
 	btn_save.pressed.connect(_on_save_pressed)
 	status_row.add_child(btn_save)
 
 	btn_load = Button.new()
-	btn_load.custom_minimum_size = Vector2(76, 36)
+	btn_load.custom_minimum_size = Vector2(72, 36)
 	btn_load.pressed.connect(_on_load_pressed)
 	status_row.add_child(btn_load)
 
 	var rule_strip: PanelContainer = _make_panel(Color("#292524"), Color("#D97706"), 2, 6)
 	top_vbox.add_child(rule_strip)
-	lbl_rules = _make_label(20, Color("#FDE68A"))
+	lbl_rules = _make_label(19, Color("#FDE68A"))
 	lbl_rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rule_strip.add_child(lbl_rules)
 
@@ -160,7 +171,6 @@ func _build_layout() -> void:
 	mid_hbox.add_theme_constant_override("separation", 18)
 	main_vbox.add_child(mid_hbox)
 
-	# Left: Hiring Window
 	var shop_panel: PanelContainer = _make_panel(Color("#1E293B"), Color("#475569"), 2, 12)
 	shop_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	shop_panel.size_flags_stretch_ratio = 2.2
@@ -178,7 +188,6 @@ func _build_layout() -> void:
 	shop_cards_box.add_theme_constant_override("separation", 16)
 	shop_vbox.add_child(shop_cards_box)
 
-	# Right: Crisis Preview + Actions
 	var right_panel: PanelContainer = _make_panel(Color("#1E293B"), Color("#475569"), 2, 12)
 	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_panel.size_flags_stretch_ratio = 1.0
@@ -196,16 +205,19 @@ func _build_layout() -> void:
 	right_vbox.add_child(crisis_box)
 
 	var cb_vbox: VBoxContainer = VBoxContainer.new()
-	cb_vbox.add_theme_constant_override("separation", 10)
+	cb_vbox.add_theme_constant_override("separation", 8)
 	crisis_box.add_child(cb_vbox)
 
-	lbl_crisis_title = _make_label(22, Color("#FEE2E2"))
+	lbl_crisis_title = _make_label(21, Color("#FEE2E2"))
 	lbl_crisis_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl_crisis_target = _make_label(26, Color("#FBBF24"))
+	lbl_crisis_boss_shield = _make_label(17, Color("#F59E0B"))
+	lbl_crisis_boss_shield.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl_crisis_desc = _make_label(18, Color("#FECACA"))
 	lbl_crisis_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cb_vbox.add_child(lbl_crisis_title)
 	cb_vbox.add_child(lbl_crisis_target)
+	cb_vbox.add_child(lbl_crisis_boss_shield)
 	cb_vbox.add_child(lbl_crisis_desc)
 
 	var fb_box: PanelContainer = _make_panel(Color("#0F172A"), Color("#334155"), 1, 8)
@@ -215,20 +227,20 @@ func _build_layout() -> void:
 	lbl_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fb_box.add_child(lbl_feedback)
 
-	btn_reroll = _make_action_button(Color("#2563EB"), 20, 52)
+	btn_reroll = _make_action_button(Color("#2563EB"), 20, 50)
 	btn_reroll.pressed.connect(_on_reroll_pressed)
 	right_vbox.add_child(btn_reroll)
 
-	btn_start_battle = _make_action_button(Color("#DC2626"), 22, 62)
+	btn_start_battle = _make_action_button(Color("#DC2626"), 22, 60)
 	btn_start_battle.pressed.connect(_on_start_battle_pressed)
 	right_vbox.add_child(btn_start_battle)
 
 	# ---------------------------------------------------------
-	# ZONE 3: BOTTOM 5-SLOT DUTY QUEUE & SYNERGY BAR
+	# ZONE 3: BOTTOM 5-SLOT DUTY QUEUE & 5-SYNERGY BAR
 	# ---------------------------------------------------------
 	var bot_panel: PanelContainer = _make_panel(Color("#1E293B"), Color("#475569"), 2, 12)
 	bot_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	bot_panel.size_flags_stretch_ratio = 0.85
+	bot_panel.size_flags_stretch_ratio = 0.88
 	main_vbox.add_child(bot_panel)
 
 	var bot_vbox: VBoxContainer = VBoxContainer.new()
@@ -239,8 +251,8 @@ func _build_layout() -> void:
 	bot_header_row.add_theme_constant_override("separation", 18)
 	bot_vbox.add_child(bot_header_row)
 
-	lbl_roster_header = _make_label(19, Color("#CBD5E1"))
-	lbl_synergies = _make_label(19, Color("#38BDF8"))
+	lbl_roster_header = _make_label(18, Color("#CBD5E1"))
+	lbl_synergies = _make_label(18, Color("#38BDF8"))
 	lbl_synergies.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl_synergies.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	bot_header_row.add_child(lbl_roster_header)
@@ -257,8 +269,8 @@ func _build_layout() -> void:
 	overlay_panel = _make_panel(Color("#0B1120"), Color("#F59E0B"), 3, 14)
 	overlay_panel.visible = false
 	overlay_panel.set_anchors_preset(Control.PRESET_CENTER)
-	overlay_panel.offset_left = -460
-	overlay_panel.offset_right = 460
+	overlay_panel.offset_left = -480
+	overlay_panel.offset_right = 480
 	overlay_panel.offset_top = -270
 	overlay_panel.offset_bottom = 220
 	add_child(overlay_panel)
@@ -271,7 +283,7 @@ func _build_layout() -> void:
 	ov_top.add_theme_constant_override("separation", 12)
 	ov_vbox.add_child(ov_top)
 
-	overlay_title = _make_label(26, Color("#FDE68A"))
+	overlay_title = _make_label(25, Color("#FDE68A"))
 	overlay_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ov_top.add_child(overlay_title)
 
@@ -315,6 +327,7 @@ func _refresh_top_bar() -> void:
 	lbl_stamps.text = tr("TOP_STAMPS").format({"val": state.reject_stamps_left, "max": state.reject_stamps_max})
 	btn_save.text = tr("BTN_SAVE")
 	btn_load.text = tr("BTN_LOAD")
+	btn_mute.text = tr("BTN_MUTE_OFF") if (sfx != null and sfx.muted) else tr("BTN_MUTE_ON")
 
 	if state.active_rules.is_empty():
 		lbl_rules.text = tr("TOP_RULES_LABEL") + " " + tr("TOP_NO_RULES")
@@ -340,18 +353,21 @@ func _refresh_shop() -> void:
 func _build_dossier_card(shop_idx: int, offer: Dictionary) -> PanelContainer:
 	var is_gold: bool = bool(offer.get("is_gold_bait", false))
 	var is_processed: bool = bool(offer.get("processed", false))
+	var clue_field: String = String(offer.get("clue_field", ""))
 	var bg_c: Color = Color("#FEF9C3") if is_gold else Color("#F8FAFC")
 	var border_c: Color = Color("#D97706") if is_gold else Color("#94A3B8")
+	if clue_field != "" and not is_processed:
+		border_c = Color("#EF4444")
 	if is_processed:
 		bg_c = Color("#334155")
 		border_c = Color("#475569")
 
-	var card: PanelContainer = _make_panel(bg_c, border_c, 4 if is_gold else 2, 12)
+	var card: PanelContainer = _make_panel(bg_c, border_c, 4 if (is_gold or clue_field != "") else 2, 12)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 	var vbox: VBoxContainer = VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 10)
+	vbox.add_theme_constant_override("separation", 9)
 	card.add_child(vbox)
 
 	if is_processed:
@@ -363,7 +379,12 @@ func _build_dossier_card(shop_idx: int, offer: Dictionary) -> PanelContainer:
 		vbox.add_child(done_lbl)
 		return card
 
-	# Top visual header: Avatar color block + Official Stamp Badge
+	if clue_field != "":
+		var clue_banner: Label = _make_label(15, Color("#DC2626"))
+		clue_banner.text = tr("CARD_CLUE_TAG")
+		clue_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		vbox.add_child(clue_banner)
+
 	var header_row: HBoxContainer = HBoxContainer.new()
 	header_row.add_theme_constant_override("separation", 10)
 	vbox.add_child(header_row)
@@ -397,21 +418,22 @@ func _build_dossier_card(shop_idx: int, offer: Dictionary) -> PanelContainer:
 	var stamp_txt: String = tr(stamp_key)
 	if s_up:
 		stamp_txt += "\n" + tr("STAMP_UPSIDE_DOWN")
-	stamp.configure(s_col, s_shp, s_up, stamp_txt)
+	stamp.configure(s_col, s_shp, s_up, stamp_txt, clue_field == "stamp")
 	header_row.add_child(stamp)
 
-	# 4 Large-Font Scannable Fields
 	var text_col: Color = Color("#0F172A")
-	var dept_name: String = tr("DEPT_" + String(offer.get("dept", "AUDIT")))
-	var f1: Label = _make_label(20, text_col)
-	f1.text = "① %s · %s" % [dept_name, String(offer.get("badge_code", ""))]
+	var clue_col: Color = Color("#DC2626")
 
-	var f2: Label = _make_label(20, text_col)
-	f2.text = "② " + tr("CARD_EXPIRY").format({"val": String(offer.get("expiry_date", ""))})
+	var dept_name: String = tr("DEPT_" + String(offer.get("dept", "AUDIT")))
+	var f1: Label = _make_label(20, clue_col if clue_field == "badge" else text_col)
+	f1.text = ("⚠ " if clue_field == "badge" else "") + "① %s · %s" % [dept_name, String(offer.get("badge_code", ""))]
+
+	var f2: Label = _make_label(20, clue_col if clue_field == "expiry" else text_col)
+	f2.text = ("⚠ " if clue_field == "expiry" else "") + "② " + tr("CARD_EXPIRY").format({"val": String(offer.get("expiry_date", ""))})
 
 	var org_text: String = tr(String(offer.get("org_key", "ORG_OFFICIAL")))
-	var f3: Label = _make_label(19, text_col)
-	f3.text = "③ %s · $%d" % [org_text, int(offer.get("cost", 3))]
+	var f3: Label = _make_label(19, clue_col if clue_field == "org" else text_col)
+	f3.text = ("⚠ " if clue_field == "org" else "") + "③ %s · $%d" % [org_text, int(offer.get("cost", 3))]
 	f3.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	var power_str: String = tr("CARD_POWER").format({"val": int(offer.get("power", 3))})
@@ -429,7 +451,6 @@ func _build_dossier_card(shop_idx: int, offer: Dictionary) -> PanelContainer:
 	fill_sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vbox.add_child(fill_sp)
 
-	# Action Buttons: Hire / Reject
 	var btn_row: HBoxContainer = HBoxContainer.new()
 	btn_row.add_theme_constant_override("separation", 10)
 	vbox.add_child(btn_row)
@@ -456,6 +477,10 @@ func _refresh_crisis_panel() -> void:
 	var enc: Dictionary = state.current_encounter
 	lbl_crisis_title.text = tr(String(enc.get("title_key", "")))
 	lbl_crisis_target.text = tr("CRISIS_TARGET").format({"val": int(enc.get("target_score", 12))})
+	var boss_sh: int = int(enc.get("boss_rule_shields", 0))
+	lbl_crisis_boss_shield.visible = boss_sh > 0
+	if boss_sh > 0:
+		lbl_crisis_boss_shield.text = tr("CRISIS_BOSS_SHIELD").format({"val": boss_sh})
 	lbl_crisis_desc.text = tr(String(enc.get("desc_key", "")))
 
 	lbl_feedback.text = feedback_message
@@ -472,10 +497,11 @@ func _refresh_roster() -> void:
 	lbl_roster_header.text = tr("ROSTER_HEADER")
 	var counts: Dictionary = state.get_active_synergies()
 	var parts: Array[String] = []
-	for dept_id: String in ["AUDIT", "COMPLY", "SEC"]:
+	for dept_id: String in ["AUDIT", "COMPLY", "SEC", "PANTRY", "ARCHIVE"]:
 		var cnt: int = int(counts.get(dept_id, 0))
 		if cnt > 0:
-			var next_t: int = 4 if cnt >= 2 else 2
+			var max_t: int = 3 if dept_id == "PANTRY" else 4
+			var next_t: int = max_t if cnt >= 2 else 2
 			var mark: String = "★" if cnt >= 2 else ""
 			parts.append("%s%s(%d/%d)" % [mark, tr("DEPT_" + dept_id), cnt, next_t])
 	if parts.is_empty():
@@ -492,6 +518,7 @@ func _refresh_roster() -> void:
 		var is_selected: bool = (selected_slot_index == i)
 		var is_hl: bool = (highlighted_slot == i)
 		var is_revealed: bool = bool(u.get("revealed_impostor", false))
+		var coffee_val: int = int(u.get("coffee_bonus", 0))
 
 		var bg_c: Color = Color("#0F172A")
 		var border_c: Color = Color("#334155")
@@ -506,15 +533,19 @@ func _refresh_roster() -> void:
 		if is_hl:
 			border_c = Color("#FACC15")
 
-		var slot_p: PanelContainer = _make_panel(bg_c, border_c, 4 if (is_selected or is_hl or is_revealed) else 2, 10)
+		var slot_p: RosterSlotCard = _make_roster_slot(bg_c, border_c, 4 if (is_selected or is_hl or is_revealed) else 2, 10)
+		slot_p.slot_index = i
+		slot_p.can_drag = (state.phase == GameState.Phase.SHOP_AND_ARRANGE) and (not u.is_empty())
+		slot_p.drag_preview_text = tr(String(u.get("name_key", ""))) if not u.is_empty() else ""
 		slot_p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slot_p.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		slot_p.gui_input.connect(func(ev: InputEvent) -> void: _on_slot_gui_input(i, ev))
+		slot_p.slot_clicked.connect(_on_slot_clicked)
+		slot_p.slot_swapped.connect(_on_slot_swapped)
 		slot_panels.append(slot_p)
 		roster_slots_box.add_child(slot_p)
 
 		var sv: VBoxContainer = VBoxContainer.new()
-		sv.add_theme_constant_override("separation", 6)
+		sv.add_theme_constant_override("separation", 5)
 		slot_p.add_child(sv)
 
 		if u.is_empty():
@@ -532,7 +563,7 @@ func _refresh_roster() -> void:
 			})
 			sv.add_child(dept_lbl)
 
-			var n_lbl: Label = _make_label(20, Color("#FFFFFF"))
+			var n_lbl: Label = _make_label(19, Color("#FFFFFF"))
 			n_lbl.text = "%s (%s)" % [
 				tr(String(u.get("name_key", ""))),
 				tr("CARD_POWER").format({"val": int(u.get("power", 3))})
@@ -544,6 +575,11 @@ func _refresh_roster() -> void:
 			sk_lbl.text = tr(String(u.get("skill_desc_key", "")))
 			sk_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			sv.add_child(sk_lbl)
+
+			if coffee_val > 0:
+				var cof_lbl: Label = _make_label(14, Color("#FDE68A"))
+				cof_lbl.text = tr("SLOT_COFFEE_BADGE").format({"val": coffee_val})
+				sv.add_child(cof_lbl)
 
 			if is_selected:
 				var sel_lbl: Label = _make_label(14, Color("#38BDF8"))
@@ -563,7 +599,7 @@ func _refresh_roster() -> void:
 				var fire_btn: Button = _make_action_button(
 					Color("#DC2626") if is_revealed else Color("#475569"),
 					14,
-					32
+					30
 				)
 				fire_btn.text = tr("BTN_FIRE_IMPOSTOR")
 				fire_btn.pressed.connect(func() -> void: _on_fire_pressed(i))
@@ -622,12 +658,14 @@ func _refresh_overlay_state() -> void:
 func _on_hire_pressed(shop_idx: int) -> void:
 	var res: Dictionary = state.hire_candidate(shop_idx)
 	if bool(res.get("ok", false)):
+		sfx.play("hire")
 		feedback_message = tr("MSG_HIRED").format({
 			"name": tr(String(res.get("name_key", ""))),
 			"slot": int(res.get("slot", 0)) + 1
 		})
 		feedback_color = Color("#4ADE80")
 	else:
+		sfx.play("stamp_miss")
 		feedback_message = tr(String(res.get("msg_key", "")))
 		feedback_color = Color("#F87171")
 	selected_slot_index = -1
@@ -637,15 +675,18 @@ func _on_hire_pressed(shop_idx: int) -> void:
 func _on_reject_pressed(shop_idx: int) -> void:
 	var res: Dictionary = state.reject_candidate(shop_idx)
 	if not bool(res.get("ok", false)):
+		sfx.play("stamp_miss")
 		feedback_message = tr(String(res.get("msg_key", "")))
 		feedback_color = Color("#F87171")
 	elif bool(res.get("caught_impostor", false)):
+		sfx.play("stamp_hit")
 		var reason_labels: Array[String] = []
 		for r: Variant in res.get("reasons", []):
 			reason_labels.append(tr("REASON_" + String(r)))
 		feedback_message = tr("MSG_REJECT_HIT").format({"reasons": ", ".join(reason_labels)})
 		feedback_color = Color("#FACC15")
 	else:
+		sfx.play("stamp_miss")
 		feedback_message = tr("MSG_REJECT_MISS")
 		feedback_color = Color("#EF4444")
 	_refresh_all()
@@ -654,9 +695,11 @@ func _on_reject_pressed(shop_idx: int) -> void:
 func _on_reroll_pressed() -> void:
 	var res: Dictionary = state.reroll_shop()
 	if not bool(res.get("ok", false)):
+		sfx.play("stamp_miss")
 		feedback_message = tr(String(res.get("msg_key", "")))
 		feedback_color = Color("#F87171")
 	else:
+		sfx.play("swap")
 		feedback_message = ""
 	_refresh_all()
 
@@ -664,27 +707,36 @@ func _on_reroll_pressed() -> void:
 func _on_fire_pressed(slot_idx: int) -> void:
 	var res: Dictionary = state.fire_unit(slot_idx)
 	if bool(res.get("ok", false)):
+		sfx.play("swap")
 		feedback_message = tr("MSG_FIRED").format({"name": tr(String(res.get("name_key", "")))})
 		feedback_color = Color("#CBD5E1")
 	selected_slot_index = -1
 	_refresh_all()
 
 
-func _on_slot_gui_input(slot_idx: int, ev: InputEvent) -> void:
+func _on_slot_clicked(slot_idx: int) -> void:
 	if state.phase != GameState.Phase.SHOP_AND_ARRANGE:
 		return
-	if ev is InputEventMouseButton:
-		var mb: InputEventMouseButton = ev as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
-			if selected_slot_index < 0:
-				if not state.slots[slot_idx].is_empty():
-					selected_slot_index = slot_idx
-			elif selected_slot_index == slot_idx:
-				selected_slot_index = -1
-			else:
-				state.swap_slots(selected_slot_index, slot_idx)
-				selected_slot_index = -1
-			_refresh_roster()
+	if selected_slot_index < 0:
+		if not state.slots[slot_idx].is_empty():
+			selected_slot_index = slot_idx
+			sfx.play("swap")
+	elif selected_slot_index == slot_idx:
+		selected_slot_index = -1
+	else:
+		state.swap_slots(selected_slot_index, slot_idx)
+		selected_slot_index = -1
+		sfx.play("swap")
+	_refresh_roster()
+
+
+func _on_slot_swapped(from_idx: int, to_idx: int) -> void:
+	if state.phase != GameState.Phase.SHOP_AND_ARRANGE:
+		return
+	if state.swap_slots(from_idx, to_idx):
+		selected_slot_index = -1
+		sfx.play("swap")
+		_refresh_roster()
 
 
 func _on_start_battle_pressed() -> void:
@@ -724,12 +776,27 @@ func _advance_playback_step() -> void:
 	highlighted_slot = int(ev.get("slot", -1))
 	playback_current_score = int(ev.get("score_after", playback_current_score))
 
+	var ev_type: String = String(ev.get("type", ""))
+	if ev_type.begins_with("IMPOSTOR_S") or ev_type == "IMPOSTOR_DEFECT" or ev_type == "CRISIS_MEDIA":
+		sfx.play("betrayal")
+	elif ev_type == "IMPOSTOR_TAMED" or ev_type == "AUDIT_MULT":
+		sfx.play("stamp_hit")
+	else:
+		sfx.play("tick")
+
 	overlay_log.append_text(_format_event_line(ev) + "\n")
 	overlay_score_lbl.text = tr("BATTLE_SCORE_LINE").format({
 		"cur": playback_current_score,
 		"target": int(state.last_battle_result.get("target_score", 0))
 	})
 	_refresh_roster()
+
+	if highlighted_slot >= 0 and highlighted_slot < slot_panels.size():
+		var target_panel: RosterSlotCard = slot_panels[highlighted_slot]
+		target_panel.pivot_offset = target_panel.size * 0.5
+		var tw: Tween = create_tween()
+		tw.tween_property(target_panel, "scale", Vector2(1.05, 1.05), 0.08)
+		tw.tween_property(target_panel, "scale", Vector2.ONE, 0.10)
 
 	if playback_index >= playback_events.size():
 		_finish_playback_now()
@@ -747,6 +814,10 @@ func _finish_playback_now() -> void:
 	playback_active = false
 	highlighted_slot = -1
 	state.finish_battle_playback()
+	if bool(state.last_battle_result.get("victory", false)):
+		sfx.play("victory")
+	else:
+		sfx.play("betrayal")
 	_refresh_all()
 
 
@@ -760,13 +831,14 @@ func _on_overlay_action_pressed() -> void:
 		state.advance_to_next_day()
 		feedback_message = ""
 	elif state.phase == GameState.Phase.VICTORY or state.phase == GameState.Phase.GAME_OVER:
-		state.start_new_run(data, 0, 4)
+		state.start_new_run(data, 0, 8)
 		feedback_message = ""
 	_refresh_all()
 
 
 func _on_save_pressed() -> void:
 	if state.save_to_file(SAVE_PATH):
+		sfx.play("hire")
 		feedback_message = tr("MSG_SAVED")
 		feedback_color = Color("#38BDF8")
 	_refresh_crisis_panel()
@@ -774,6 +846,7 @@ func _on_save_pressed() -> void:
 
 func _on_load_pressed() -> void:
 	if state.load_from_file(SAVE_PATH, data):
+		sfx.play("hire")
 		playback_active = false
 		highlighted_slot = -1
 		selected_slot_index = -1
@@ -781,9 +854,16 @@ func _on_load_pressed() -> void:
 		feedback_color = Color("#38BDF8")
 		_refresh_all()
 	else:
+		sfx.play("stamp_miss")
 		feedback_message = tr("MSG_NO_SAVE")
 		feedback_color = Color("#F87171")
 		_refresh_crisis_panel()
+
+
+func _on_mute_pressed() -> void:
+	if sfx != null:
+		sfx.muted = not sfx.muted
+	_refresh_top_bar()
 
 
 func _set_language(locale_code: String) -> void:
@@ -794,6 +874,7 @@ func _set_language(locale_code: String) -> void:
 func _format_event_line(ev: Dictionary) -> String:
 	var t: String = String(ev.get("type", ""))
 	var slot_num: int = int(ev.get("slot", -1)) + 1
+	var target_num: int = int(ev.get("target_slot", -1)) + 1
 	var name_txt: String = tr(String(ev.get("name_key", "")))
 	var val: int = int(ev.get("value", 0))
 	match t:
@@ -810,6 +891,32 @@ func _format_event_line(ev: Dictionary) -> String:
 				"name": name_txt,
 				"val": val
 			}) + "[/color]"
+		"PANTRY_COFFEE":
+			return "[color=#FBBF24]" + tr("EVT_PANTRY_COFFEE").format({
+				"slot": slot_num,
+				"name": name_txt,
+				"target_slot": target_num,
+				"val": val
+			}) + "[/color]"
+		"PANTRY_TEAM":
+			return "[color=#FBBF24]" + tr("EVT_PANTRY_TEAM").format({
+				"slot": slot_num,
+				"name": name_txt,
+				"val": val
+			}) + "[/color]"
+		"ARCHIVE_HANDOFF":
+			return "[color=#C084FC]" + tr("EVT_ARCHIVE_HANDOFF").format({
+				"depth": int(ev.get("chain_depth", 1)),
+				"slot": slot_num,
+				"target_slot": target_num,
+				"val": val
+			}) + "[/color]"
+		"BOSS_SHIELD_BLOCK":
+			return "[color=#F59E0B][b]" + tr("EVT_BOSS_SHIELD_BLOCK").format({
+				"slot": slot_num,
+				"name": name_txt,
+				"val": val
+			}) + "[/b][/color]"
 		"IMPOSTOR_TAMED":
 			return "[color=#FACC15][b]" + tr("EVT_IMPOSTOR_TAMED").format({"slot": slot_num, "name": name_txt, "val": val}) + "[/b][/color]"
 		"IMPOSTOR_STEAL":
@@ -840,6 +947,17 @@ func _format_event_line(ev: Dictionary) -> String:
 # ---------------------------------------------------------
 func _make_panel(bg_color: Color, border_color: Color, border_w: int, pad: int) -> PanelContainer:
 	var p: PanelContainer = PanelContainer.new()
+	_style_panel(p, bg_color, border_color, border_w, pad)
+	return p
+
+
+func _make_roster_slot(bg_color: Color, border_color: Color, border_w: int, pad: int) -> RosterSlotCard:
+	var p: RosterSlotCard = RosterSlotCard.new()
+	_style_panel(p, bg_color, border_color, border_w, pad)
+	return p
+
+
+func _style_panel(p: PanelContainer, bg_color: Color, border_color: Color, border_w: int, pad: int) -> void:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
 	sb.bg_color = bg_color
 	sb.border_color = border_color
@@ -850,7 +968,6 @@ func _make_panel(bg_color: Color, border_color: Color, border_w: int, pad: int) 
 	sb.content_margin_top = pad
 	sb.content_margin_bottom = pad
 	p.add_theme_stylebox_override("panel", sb)
-	return p
 
 
 func _make_label(font_size: int, font_color: Color) -> Label:

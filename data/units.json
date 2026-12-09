@@ -44,6 +44,34 @@
       "color_hex": "#3182CE"
     },
     {
+      "id": "aud_taxman",
+      "name_key": "UNIT_AUD_TAXMAN_NAME",
+      "dept": "AUDIT",
+      "badge_prefix": "AUD",
+      "cost": 3,
+      "base_power": 3,
+      "skill_type": "GAIN_BUDGET",
+      "skill_value": 2,
+      "skill_desc_key": "SKILL_GAIN_BUDGET_2",
+      "impostor_betrayal": "STEAL_BUDGET",
+      "betrayal_value": 3,
+      "color_hex": "#2B6CB0"
+    },
+    {
+      "id": "aud_controller",
+      "name_key": "UNIT_AUD_CONTROLLER_NAME",
+      "dept": "AUDIT",
+      "badge_prefix": "AUD",
+      "cost": 4,
+      "base_power": 5,
+      "skill_type": "BUDGET_BONUS_SCORE",
+      "skill_value": 3,
+      "skill_desc_key": "SKILL_BUDGET_BONUS_SCORE_3",
+      "impostor_betrayal": "DEFECT_SCORE",
+      "betrayal_value": 5,
+      "color_hex": "#1E4E8C"
+    },
+    {
       "id": "aud_director",
       "name_key": "UNIT_AUD_DIRECTOR_NAME",
       "dept": "AUDIT",
@@ -57,6 +85,7 @@
       "betrayal_value": 3,
       "color_hex": "#1A365D"
     },
+
     {
       "id": "cmp_intern",
       "name_key": "UNIT_CMP_INTERN_NAME",
@@ -93,11 +122,39 @@
       "cost": 3,
       "base_power": 3,
       "skill_type": "TAME_AMPLIFY",
-      "skill_value": 2,
+      "skill_value": 3,
       "skill_desc_key": "SKILL_TAME_AMPLIFY",
       "impostor_betrayal": "SABOTAGE_ADJACENT",
       "betrayal_value": 4,
       "color_hex": "#742A2A"
+    },
+    {
+      "id": "cmp_inspector",
+      "name_key": "UNIT_CMP_INSPECTOR_NAME",
+      "dept": "COMPLY",
+      "badge_prefix": "LEG",
+      "cost": 3,
+      "base_power": 4,
+      "skill_type": "SHIELD_SCORE_BONUS",
+      "skill_value": 2,
+      "skill_desc_key": "SKILL_SHIELD_SCORE_BONUS",
+      "impostor_betrayal": "DEFECT_SCORE",
+      "betrayal_value": 4,
+      "color_hex": "#9B2C2C"
+    },
+    {
+      "id": "cmp_arbiter",
+      "name_key": "UNIT_CMP_ARBITER_NAME",
+      "dept": "COMPLY",
+      "badge_prefix": "LEG",
+      "cost": 4,
+      "base_power": 5,
+      "skill_type": "TAME_AMPLIFY",
+      "skill_value": 4,
+      "skill_desc_key": "SKILL_TAME_AMPLIFY_4",
+      "impostor_betrayal": "SABOTAGE_ADJACENT",
+      "betrayal_value": 5,
+      "color_hex": "#63171B"
     },
     {
       "id": "cmp_director",
@@ -113,6 +170,7 @@
       "betrayal_value": 5,
       "color_hex": "#822727"
     },
+
     {
       "id": "sec_guard",
       "name_key": "UNIT_SEC_GUARD_NAME",
@@ -156,6 +214,34 @@
       "color_hex": "#22543D"
     },
     {
+      "id": "sec_k9",
+      "name_key": "UNIT_SEC_K9_NAME",
+      "dept": "SEC",
+      "badge_prefix": "SEC",
+      "cost": 2,
+      "base_power": 3,
+      "skill_type": "FOLLOW_UP_STRIKE",
+      "skill_value": 3,
+      "skill_desc_key": "SKILL_FOLLOW_UP_3",
+      "impostor_betrayal": "SABOTAGE_ADJACENT",
+      "betrayal_value": 3,
+      "color_hex": "#2F855A"
+    },
+    {
+      "id": "sec_tactician",
+      "name_key": "UNIT_SEC_TACTICIAN_NAME",
+      "dept": "SEC",
+      "badge_prefix": "SEC",
+      "cost": 4,
+      "base_power": 5,
+      "skill_type": "CHAIN_BONUS_SCORE",
+      "skill_value": 2,
+      "skill_desc_key": "SKILL_CHAIN_BONUS_2",
+      "impostor_betrayal": "DEFECT_SCORE",
+      "betrayal_value": 5,
+      "color_hex": "#22543D"
+    },
+    {
       "id": "sec_chief",
       "name_key": "UNIT_SEC_CHIEF_NAME",
       "dept": "SEC",
@@ -168,6 +254,176 @@
       "impostor_betrayal": "SABOTAGE_ADJACENT",
       "betrayal_value": 5,
       "color_hex": "#1C4532"
+    },
+
+    {
+      "id": "pan_auntie",
+      "name_key": "UNIT_PAN_AUNTIE_NAME",
+      "dept": "PANTRY",
+      "badge_prefix": "PAN",
+      "cost": 2,
+      "base_power": 0,
+      "skill_type": "COFFEE_RIGHT_PERM",
+      "skill_value": 2,
+      "skill_desc_key": "SKILL_COFFEE_RIGHT_2",
+      "impostor_betrayal": "SABOTAGE_ADJACENT",
+      "betrayal_value": 4,
+      "color_hex": "#B45309"
+    },
+    {
+      "id": "pan_barista",
+      "name_key": "UNIT_PAN_BARISTA_NAME",
+      "dept": "PANTRY",
+      "badge_prefix": "PAN",
+      "cost": 3,
+      "base_power": 0,
+      "skill_type": "COFFEE_RIGHT_PERM",
+      "skill_value": 3,
+      "skill_desc_key": "SKILL_COFFEE_RIGHT_3",
+      "impostor_betrayal": "STEAL_BUDGET",
+      "betrayal_value": 2,
+      "color_hex": "#92400E"
+    },
+    {
+      "id": "pan_snack",
+      "name_key": "UNIT_PAN_SNACK_NAME",
+      "dept": "PANTRY",
+      "badge_prefix": "PAN",
+      "cost": 2,
+      "base_power": 0,
+      "skill_type": "COFFEE_AND_BUDGET",
+      "skill_value": 1,
+      "skill_desc_key": "SKILL_COFFEE_AND_BUDGET",
+      "impostor_betrayal": "STEAL_BUDGET",
+      "betrayal_value": 2,
+      "color_hex": "#D97706"
+    },
+    {
+      "id": "pan_kettle",
+      "name_key": "UNIT_PAN_KETTLE_NAME",
+      "dept": "PANTRY",
+      "badge_prefix": "PAN",
+      "cost": 3,
+      "base_power": 0,
+      "skill_type": "COFFEE_ALL_TEMP",
+      "skill_value": 2,
+      "skill_desc_key": "SKILL_COFFEE_ALL_TEMP_2",
+      "impostor_betrayal": "DEFECT_SCORE",
+      "betrayal_value": 4,
+      "color_hex": "#B45309"
+    },
+    {
+      "id": "pan_roaster",
+      "name_key": "UNIT_PAN_ROASTER_NAME",
+      "dept": "PANTRY",
+      "badge_prefix": "PAN",
+      "cost": 4,
+      "base_power": 0,
+      "skill_type": "COFFEE_RIGHT_PERM",
+      "skill_value": 4,
+      "skill_desc_key": "SKILL_COFFEE_RIGHT_4",
+      "impostor_betrayal": "SABOTAGE_ADJACENT",
+      "betrayal_value": 5,
+      "color_hex": "#78350F"
+    },
+    {
+      "id": "pan_chef",
+      "name_key": "UNIT_PAN_CHEF_NAME",
+      "dept": "PANTRY",
+      "badge_prefix": "PAN",
+      "cost": 4,
+      "base_power": 0,
+      "skill_type": "COFFEE_RIGHT_AND_SHIELD",
+      "skill_value": 3,
+      "skill_desc_key": "SKILL_COFFEE_RIGHT_SHIELD",
+      "impostor_betrayal": "DEFECT_SCORE",
+      "betrayal_value": 5,
+      "color_hex": "#92400E"
+    },
+
+    {
+      "id": "arc_filer",
+      "name_key": "UNIT_ARC_FILER_NAME",
+      "dept": "ARCHIVE",
+      "badge_prefix": "ARC",
+      "cost": 2,
+      "base_power": 3,
+      "skill_type": "HANDOFF_RIGHT",
+      "skill_value": 50,
+      "skill_desc_key": "SKILL_HANDOFF_50",
+      "impostor_betrayal": "DEFECT_SCORE",
+      "betrayal_value": 3,
+      "color_hex": "#6B21A8"
+    },
+    {
+      "id": "arc_indexer",
+      "name_key": "UNIT_ARC_INDEXER_NAME",
+      "dept": "ARCHIVE",
+      "badge_prefix": "ARC",
+      "cost": 2,
+      "base_power": 3,
+      "skill_type": "ARCHIVE_CLUE_BOOST",
+      "skill_value": 2,
+      "skill_desc_key": "SKILL_ARCHIVE_CLUE_BOOST",
+      "impostor_betrayal": "STEAL_BUDGET",
+      "betrayal_value": 2,
+      "color_hex": "#7E22CE"
+    },
+    {
+      "id": "arc_shredder",
+      "name_key": "UNIT_ARC_SHREDDER_NAME",
+      "dept": "ARCHIVE",
+      "badge_prefix": "ARC",
+      "cost": 3,
+      "base_power": 4,
+      "skill_type": "HANDOFF_RIGHT",
+      "skill_value": 50,
+      "skill_desc_key": "SKILL_HANDOFF_50",
+      "impostor_betrayal": "SABOTAGE_ADJACENT",
+      "betrayal_value": 4,
+      "color_hex": "#581C87"
+    },
+    {
+      "id": "arc_binder",
+      "name_key": "UNIT_ARC_BINDER_NAME",
+      "dept": "ARCHIVE",
+      "badge_prefix": "ARC",
+      "cost": 3,
+      "base_power": 4,
+      "skill_type": "HANDOFF_AND_SHIELD",
+      "skill_value": 50,
+      "skill_desc_key": "SKILL_HANDOFF_SHIELD",
+      "impostor_betrayal": "DEFECT_SCORE",
+      "betrayal_value": 4,
+      "color_hex": "#6B21A8"
+    },
+    {
+      "id": "arc_curator",
+      "name_key": "UNIT_ARC_CURATOR_NAME",
+      "dept": "ARCHIVE",
+      "badge_prefix": "ARC",
+      "cost": 4,
+      "base_power": 5,
+      "skill_type": "HANDOFF_RIGHT",
+      "skill_value": 75,
+      "skill_desc_key": "SKILL_HANDOFF_75",
+      "impostor_betrayal": "SABOTAGE_ADJACENT",
+      "betrayal_value": 5,
+      "color_hex": "#4C1D95"
+    },
+    {
+      "id": "arc_keeper",
+      "name_key": "UNIT_ARC_KEEPER_NAME",
+      "dept": "ARCHIVE",
+      "badge_prefix": "ARC",
+      "cost": 4,
+      "base_power": 5,
+      "skill_type": "TEAM_ARCHIVE_BOOST",
+      "skill_value": 2,
+      "skill_desc_key": "SKILL_TEAM_ARCHIVE_BOOST",
+      "impostor_betrayal": "DEFECT_SCORE",
+      "betrayal_value": 5,
+      "color_hex": "#3B0764"
     }
   ]
 }
