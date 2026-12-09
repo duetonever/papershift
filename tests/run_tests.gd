@@ -51,6 +51,8 @@ func _test_data_and_trilingual_coverage(data: DataLoader) -> void:
 		keys_to_check.append(String(enc.get("desc_key", "")))
 	for fk: Variant in data.forgery_pools.get("fake_org_keys", []):
 		keys_to_check.append(String(fk))
+	for ui_k: String in ["TUT_TITLE", "TUT_STEP_1", "TUT_STEP_2", "TUT_STEP_3", "TUT_START_BTN", "BTN_GUIDE", "BTN_RETRY_BOSS", "SUMMARY_RETRY_BOSS", "EVT_PANTRY_OVERDRIVE"]:
+		keys_to_check.append(ui_k)
 
 	var missing_keys: int = 0
 	for loc: String in ["zh_CN", "en", "ja"]:
@@ -305,7 +307,21 @@ func _test_economy_cap_and_save_schema(data: DataLoader) -> void:
 	var gs_loaded: GameState = GameState.new()
 	var loaded_ok: bool = gs_loaded.from_save_dict(save_dict, data)
 	_assert_true(loaded_ok and gs_loaded.budget == 21 and gs_loaded.max_days == 8, "Save/Load roundtrip preserves state")
-	print("[PASS] Economy Cap & Save Schema v1 checks")
+
+	# Regression test: failing Day 8 Boss with Rep >= 2 must retry Day 8, NOT grant false Victory!
+	var gs_boss: GameState = GameState.new()
+	gs_boss.start_new_run(data, 999, 8)
+	gs_boss.day = 8
+	gs_boss.current_encounter = data.get_encounter_for_day(8)
+	gs_boss.reputation = 2
+	gs_boss.start_battle_simulation() # empty board loses Day 8 Boss
+	gs_boss.finish_battle_playback()
+	_assert_true(gs_boss.phase == GameState.Phase.DAY_SUMMARY and gs_boss.reputation == 1,
+		"Losing Day 8 with Rep=2 drops Rep to 1 and enters DAY_SUMMARY")
+	gs_boss.advance_to_next_day()
+	_assert_true(gs_boss.phase == GameState.Phase.SHOP_AND_ARRANGE and gs_boss.day == 8,
+		"Advancing after Day 8 Boss loss retries Day 8 instead of granting false Victory")
+	print("[PASS] Economy Cap, Save Schema v1 & Day-8 Boss Retry Regression checks")
 
 
 func _test_main_scene_loads() -> void:

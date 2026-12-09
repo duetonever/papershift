@@ -3,8 +3,9 @@
 *.translation
 *.import
 
-# Saves & logs
+# Saves, builds & logs
 user_save.json
+builds/
 *.log
 
 # OS

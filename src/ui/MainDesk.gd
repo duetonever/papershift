@@ -12,6 +12,8 @@ var sfx: SfxSynth = null
 var selected_slot_index: int = -1
 var feedback_message: String = ""
 var feedback_color: Color = Color("#E2E8F0")
+var _empty_board_warned: bool = false
+var _tutorial_visible: bool = true
 
 # Read-only BattleEvent playback state
 var playback_events: Array[Dictionary] = []
@@ -43,9 +45,19 @@ var btn_start_battle: Button
 var btn_save: Button
 var btn_load: Button
 var btn_mute: Button
+var btn_guide: Button
 
 var shop_cards_box: HBoxContainer
 var roster_slots_box: HBoxContainer
+
+# Onboarding Tutorial Overlay UI
+var tutorial_backdrop: ColorRect
+var tutorial_panel: PanelContainer
+var tut_title_lbl: Label
+var tut_step1_lbl: Label
+var tut_step2_lbl: Label
+var tut_step3_lbl: Label
+var btn_tut_close: Button
 
 # Battle / Summary Overlay UI
 var overlay_panel: PanelContainer
@@ -145,6 +157,11 @@ func _build_layout() -> void:
 	btn_mute.custom_minimum_size = Vector2(88, 36)
 	btn_mute.pressed.connect(_on_mute_pressed)
 	status_row.add_child(btn_mute)
+
+	btn_guide = Button.new()
+	btn_guide.custom_minimum_size = Vector2(102, 36)
+	btn_guide.pressed.connect(_on_open_tutorial)
+	status_row.add_child(btn_guide)
 
 	btn_save = Button.new()
 	btn_save.custom_minimum_size = Vector2(72, 36)
@@ -311,6 +328,51 @@ func _build_layout() -> void:
 	btn_overlay_action.pressed.connect(_on_overlay_action_pressed)
 	ov_vbox.add_child(btn_overlay_action)
 
+	# ---------------------------------------------------------
+	# 10-SECOND ONBOARDING TUTORIAL OVERLAY
+	# ---------------------------------------------------------
+	tutorial_backdrop = ColorRect.new()
+	tutorial_backdrop.color = Color(0.02, 0.04, 0.09, 0.78)
+	tutorial_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tutorial_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(tutorial_backdrop)
+
+	tutorial_panel = _make_panel(Color("#0F172A"), Color("#38BDF8"), 3, 24)
+	tutorial_panel.set_anchors_preset(Control.PRESET_CENTER)
+	tutorial_panel.offset_left = -520
+	tutorial_panel.offset_right = 520
+	tutorial_panel.offset_top = -280
+	tutorial_panel.offset_bottom = 280
+	tutorial_backdrop.add_child(tutorial_panel)
+
+	var tut_vbox: VBoxContainer = VBoxContainer.new()
+	tut_vbox.add_theme_constant_override("separation", 18)
+	tutorial_panel.add_child(tut_vbox)
+
+	tut_title_lbl = _make_label(28, Color("#38BDF8"))
+	tut_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tut_vbox.add_child(tut_title_lbl)
+
+	tut_step1_lbl = _make_label(20, Color("#FDE68A"))
+	tut_step1_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tut_vbox.add_child(tut_step1_lbl)
+
+	tut_step2_lbl = _make_label(20, Color("#BAE6FD"))
+	tut_step2_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tut_vbox.add_child(tut_step2_lbl)
+
+	tut_step3_lbl = _make_label(20, Color("#BBF7D0"))
+	tut_step3_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tut_vbox.add_child(tut_step3_lbl)
+
+	var tut_sp: Control = Control.new()
+	tut_sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tut_vbox.add_child(tut_sp)
+
+	btn_tut_close = _make_action_button(Color("#2563EB"), 22, 58)
+	btn_tut_close.pressed.connect(_on_close_tutorial)
+	tut_vbox.add_child(btn_tut_close)
+
 
 func _refresh_all() -> void:
 	_refresh_top_bar()
@@ -318,6 +380,7 @@ func _refresh_all() -> void:
 	_refresh_crisis_panel()
 	_refresh_roster()
 	_refresh_overlay_state()
+	_refresh_tutorial_overlay()
 
 
 func _refresh_top_bar() -> void:
@@ -326,7 +389,9 @@ func _refresh_top_bar() -> void:
 	lbl_rep.text = tr("TOP_REP").format({"val": state.reputation, "max": GameState.MAX_REPUTATION})
 	lbl_stamps.text = tr("TOP_STAMPS").format({"val": state.reject_stamps_left, "max": state.reject_stamps_max})
 	btn_save.text = tr("BTN_SAVE")
+	btn_save.disabled = (state.phase == GameState.Phase.BATTLE_SIMULATION)
 	btn_load.text = tr("BTN_LOAD")
+	btn_guide.text = tr("BTN_GUIDE")
 	btn_mute.text = tr("BTN_MUTE_OFF") if (sfx != null and sfx.muted) else tr("BTN_MUTE_ON")
 
 	if state.active_rules.is_empty():
@@ -625,12 +690,18 @@ func _refresh_overlay_state() -> void:
 			btn_skip.visible = false
 			btn_overlay_action.visible = true
 			var vic: bool = bool(state.last_battle_result.get("victory", false))
-			overlay_title.text = tr("SUMMARY_PASS") if vic else tr("SUMMARY_FAIL")
+			var is_boss_retry: bool = (state.day >= state.max_days) and (not vic)
+			if vic:
+				overlay_title.text = tr("SUMMARY_PASS")
+			elif is_boss_retry:
+				overlay_title.text = tr("SUMMARY_RETRY_BOSS")
+			else:
+				overlay_title.text = tr("SUMMARY_FAIL")
 			overlay_score_lbl.text = tr("SUMMARY_SCORE").format({
 				"score": int(state.last_battle_result.get("final_score", 0)),
 				"target": int(state.last_battle_result.get("target_score", 0))
 			})
-			btn_overlay_action.text = tr("BTN_NEXT_DAY")
+			btn_overlay_action.text = tr("BTN_RETRY_BOSS") if is_boss_retry else tr("BTN_NEXT_DAY")
 		GameState.Phase.VICTORY:
 			overlay_panel.visible = true
 			btn_speed.visible = false
@@ -741,6 +812,19 @@ func _on_slot_swapped(from_idx: int, to_idx: int) -> void:
 
 func _on_start_battle_pressed() -> void:
 	selected_slot_index = -1
+	var has_any_unit: bool = false
+	for u: Dictionary in state.slots:
+		if not u.is_empty():
+			has_any_unit = true
+			break
+	if not has_any_unit and not _empty_board_warned:
+		_empty_board_warned = true
+		sfx.play("stamp_miss")
+		feedback_message = tr("MSG_EMPTY_BOARD_WARN")
+		feedback_color = Color("#FBBF24")
+		_refresh_crisis_panel()
+		return
+	_empty_board_warned = false
 	var result: Dictionary = state.start_battle_simulation()
 	if result.is_empty():
 		return
@@ -850,6 +934,9 @@ func _on_load_pressed() -> void:
 		playback_active = false
 		highlighted_slot = -1
 		selected_slot_index = -1
+		_empty_board_warned = false
+		if state.phase == GameState.Phase.BATTLE_SIMULATION:
+			state.finish_battle_playback()
 		feedback_message = tr("MSG_LOADED")
 		feedback_color = Color("#38BDF8")
 		_refresh_all()
@@ -858,6 +945,29 @@ func _on_load_pressed() -> void:
 		feedback_message = tr("MSG_NO_SAVE")
 		feedback_color = Color("#F87171")
 		_refresh_crisis_panel()
+
+
+func _refresh_tutorial_overlay() -> void:
+	if tutorial_backdrop == null:
+		return
+	tutorial_backdrop.visible = _tutorial_visible
+	tut_title_lbl.text = tr("TUT_TITLE")
+	tut_step1_lbl.text = tr("TUT_STEP_1")
+	tut_step2_lbl.text = tr("TUT_STEP_2")
+	tut_step3_lbl.text = tr("TUT_STEP_3")
+	btn_tut_close.text = tr("TUT_START_BTN")
+
+
+func _on_open_tutorial() -> void:
+	_tutorial_visible = true
+	sfx.play("swap")
+	_refresh_tutorial_overlay()
+
+
+func _on_close_tutorial() -> void:
+	_tutorial_visible = false
+	sfx.play("hire")
+	_refresh_tutorial_overlay()
 
 
 func _on_mute_pressed() -> void:
@@ -904,6 +1014,12 @@ func _format_event_line(ev: Dictionary) -> String:
 				"name": name_txt,
 				"val": val
 			}) + "[/color]"
+		"PANTRY_OVERDRIVE":
+			return "[color=#F59E0B][b]" + tr("EVT_PANTRY_OVERDRIVE").format({
+				"slot": slot_num,
+				"name": name_txt,
+				"val": val
+			}) + "[/b][/color]"
 		"ARCHIVE_HANDOFF":
 			return "[color=#C084FC]" + tr("EVT_ARCHIVE_HANDOFF").format({
 				"depth": int(ev.get("chain_depth", 1)),
@@ -915,6 +1031,7 @@ func _format_event_line(ev: Dictionary) -> String:
 			return "[color=#F59E0B][b]" + tr("EVT_BOSS_SHIELD_BLOCK").format({
 				"slot": slot_num,
 				"name": name_txt,
+				"reduced": int(ev.get("reduced_score", 0)),
 				"val": val
 			}) + "[/b][/color]"
 		"IMPOSTOR_TAMED":

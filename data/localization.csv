@@ -9,7 +9,7 @@ TOP_NO_RULES,今日无额外政令（请核验公章与有效期）,No extra dir
 SHOP_HEADER,招聘窗口（仅 3 份大字号档案 · 2-3 秒一眼扫完 4 个字段）,Hiring Window (3 Large Dossiers · Scan 4 Fields in 2-3s),採用窓口（大文字ファイル3通・4項目を2-3秒で確認）
 CRISIS_HEADER,今日值班危机（PvE 预告）,Daily Shift Crisis (PvE Preview),本日のシフト危機（PvE予告）
 CRISIS_TARGET,目标业绩线：{val} 点,Target Output: {val} pts,目標業績ライン：{val} 点
-CRISIS_BOSS_SHIELD,总部规则护盾：{val} 层（前 {val} 次行动将被抵消）,HQ Rule Shields: {val} (Blocks first {val} actions),本部ルール盾：{val} 層（最初の {val} 行動を無効化）
+CRISIS_BOSS_SHIELD,总部规则护盾：{val} 层（前 {val} 次产出减半）,HQ Rule Shields: {val} (Halves first {val} outputs),本部ルール盾：{val} 層（最初の {val} 出力を半減）
 ROSTER_HEADER,5 槽位值班队列（拖拽或点击两格换位 · 从左至右触发）,5-Slot Duty Queue (Drag or Click to Swap · Left to Right),5枠シフト隊列（ドラッグ/クリック入替・左から順に発動）
 SYNERGY_HEADER,激活羁绊：,Active Synergies:,発動シナジー：
 SYNERGY_NONE,暂无激活羁绊,No active synergies,発動中のシナジーなし
@@ -19,6 +19,8 @@ BTN_REROLL,刷新窗口 (${cost}),Reroll (${cost}),窓口更新 (${cost})
 BTN_START_BATTLE,下班铃响 · 开始结算 ▶,End Shift · Run Settlement ▶,終業チャイム・決算開始 ▶
 BTN_FIRE_IMPOSTOR,免费开除 ($0),Fire ($0),無料解雇 ($0)
 BTN_NEXT_DAY,进入下一工作日 ▶,Next Workday ▶,次の営業日へ ▶
+BTN_RETRY_BOSS,重整阵容 · 再战终极审计 ▶,Retool & Retry Final Boss ▶,隊列再編・最終監査へ再挑戦 ▶
+BTN_GUIDE,? 玩法指南,? Guide,? 遊び方
 BTN_RESTART,重新开始值班,Restart Shift,最初からやり直す
 BTN_SAVE,存档,Save,セーブ
 BTN_LOAD,读档,Load,ロード
@@ -150,7 +152,7 @@ ENC_DAY6_DESC,危机干扰：全体工位各扣减 2 点业绩（护盾可挡）
 ENC_DAY7_TITLE,【第 7 天：财务大清查】,Day 7: Financial Purge,第7日：財務大監査
 ENC_DAY7_DESC,危机干扰：结算强制征税 $2（财务倍率受结余影响）。,Interference: Deducts $2 tax during settlement.,危機妨害：決算時に $2 徴税。
 ENC_DAY8_TITLE,【第 8 天终极 Boss：总部联合审计委员会】,Day 8 Final Boss: HQ Joint Audit Committee,第8日最終ボス：本部合同監査委員会
-ENC_DAY8_DESC,终极决战：自带 2 层规则护盾（抵消前 2 次业绩产出）并重击 1 号位 -6 点！,Final Boss: 2 Rule Shields (block first 2 outputs) & -6 pts to Slot 1!,最終決戦：ルール盾2層（最初の2回無効化）＆1番枠に -6点！
+ENC_DAY8_DESC,终极决战：自带 2 层规则护盾（前 2 次业绩产出减半）并重击 1 号位 -6 点！,Final Boss: 2 Rule Shields (halve first 2 outputs) & -6 pts to Slot 1!,最終決戦：ルール盾2層（最初の2回半減）＆1番枠に -6点！
 MSG_REJECT_HIT,抓获伪员！赏金 +$2（破绽：{reasons}）,Impostor caught! Bounty +$2 ({reasons}),偽者を摘発！報奨金 +$2（理由：{reasons}）
 MSG_REJECT_MISS,误报真员工！声望 -1,False accusation! Rep -1,無実の職員を却下！評判 -1
 MSG_NO_STAMPS,本回合驳回印章已用完！,No reject stamps left this turn!,今ターンの却下スタンプは使い切りました！
@@ -161,6 +163,7 @@ MSG_FIRED,已免费开除 {name},Dismissed {name} for $0,{name} を無料解雇
 MSG_SAVED,存档已保存 (schema v1),Game saved (schema v1),セーブ完了 (schema v1)
 MSG_LOADED,存档已读取,Game loaded,ロード完了
 MSG_NO_SAVE,未找到存档文件,No save file found,セーブデータが見つかりません
+MSG_EMPTY_BOARD_WARN,当前队列空无一人！请先录用员工（再次点击可强行结算）,Your queue is empty! Hire someone first (click again to force),隊列が空です！先に採用してください（再クリックで強行）
 REASON_STAMP_ANOMALY,公章异常,Stamp anomaly,公印異常
 REASON_INVALID_DATE,日期无效或过期,Invalid/expired date,期限切れ/不正日付
 REASON_DAILY_RULE_VIOLATION,违反今日政令,Violates daily directive,本日の通達違反
@@ -174,8 +177,9 @@ EVT_UNIT_BUDGET,{slot}号位 {name} 产出预算 +${val},Slot {slot} {name} gain
 EVT_SEC_CHAIN,[连击x{depth}] {slot}号位 {name} 追击 +{val},[Chain x{depth}] Slot {slot} {name} follow-up +{val},[連鎖x{depth}] {slot}番枠 {name} 追撃 +{val}
 EVT_PANTRY_COFFEE,[☕茶水间] {slot}号位 {name} 给 {target_slot}号位叠加 +{val} 永久浓咖啡！,[☕Pantry] Slot {slot} {name} brews +{val} perm Coffee for Slot {target_slot}!,[☕給湯室] {slot}番枠 {name} が {target_slot}番枠に永久珈琲 +{val}！
 EVT_PANTRY_TEAM,[☕茶水间] {slot}号位 {name} 为全队提神 +{val} 临时战力！,[☕Pantry] Slot {slot} {name} boosts team +{val} temp power!,[☕給湯室] {slot}番枠 {name} が全員に一時戦力 +{val}！
+EVT_PANTRY_OVERDRIVE,[☕咖啡因过载!] {slot}号位 {name} 亢奋再动 +{val} 业绩！,[☕Caffeine Overdrive!] Slot {slot} {name} acts again +{val} pts!,[☕カフェイン過負荷!] {slot}番枠 {name} が再行動 +{val} 点！
 EVT_ARCHIVE_HANDOFF,[📁交接文档 x{depth}] {slot}号位交接 +{val} 战力给 {target_slot}号位并触发再动！,[📁Handoff x{depth}] Slot {slot} passes +{val} power to Slot {target_slot} & triggers act!,[📁引継ぎ x{depth}] {slot}番枠が {target_slot}番枠へ +{val} 渡して再行動！
-EVT_BOSS_SHIELD_BLOCK,[总部规则护盾] 抵消了 {slot}号位 {name} 的一次业绩产出（剩余护盾 {val} 层）！,[HQ Rule Shield] Blocked output from Slot {slot} {name} ({val} shields left)!,[本部ルール盾] {slot}番枠 {name} の業績を無効化（残盾 {val} 層）！
+EVT_BOSS_SHIELD_BLOCK,[总部规则护盾] 减半了 {slot}号位 {name} 的产出（计 +{reduced} 点，剩余护盾 {val} 层）！,[HQ Rule Shield] Halved Slot {slot} {name} (+{reduced} pts, {val} shields left)!,[本部ルール盾] {slot}番枠 {name} の出力を半減（+{reduced}点・残盾 {val} 層）！
 EVT_IMPOSTOR_TAMED,[4法务驯化!] {slot}号位内鬼 {name} 强行转化 +{val} 业绩！,[4-Comply Tamed!] Slot {slot} {name} forced to yield +{val} pts!,[法務4調教!] {slot}番枠偽者 {name} を強制変換 +{val} 点！
 EVT_IMPOSTOR_STEAL,[内鬼反水!] {slot}号位 {name} 偷走 ${val} 预算并暴露！,[Impostor Betrayal!] Slot {slot} {name} steals ${val} and is exposed!,[偽者裏切り!] {slot}番枠 {name} が ${val} を盗み正体露見！
 EVT_IMPOSTOR_SABOTAGE,[内鬼反水!] {slot}号位 {name} 破坏邻格 -{val} 业绩并暴露！,[Impostor Betrayal!] Slot {slot} {name} sabotages adjacent -{val} pts!,[偽者裏切り!] {slot}番枠 {name} が隣接妨害 -{val} 点！
@@ -187,6 +191,12 @@ EVT_AUDIT_MULT,[财务部倍率] 结余预算触发 x{mult} 倍率 -> 最终业�
 EVT_CIRCUIT_BREAKER,[熔断保护] 达到步数上限 120，已强制终止队列,[Circuit Breaker] Reached 120-step cap, halted safely,[安全遮断] 上限120ステップ到達により強制終了
 SUMMARY_PASS,今日考核通过！拨款 +$6,Shift Passed! Stipend +$6,本日の審査合格！支給 +$6
 SUMMARY_FAIL,业绩未达标！声望 -1（紧急补贴 +$4）,Target Missed! Rep -1 (Emergency +$4),目標未達！評判 -1（緊急補助 +$4）
+SUMMARY_RETRY_BOSS,终极审计未通过！声望 -1（补贴 +$4，可重整阵容再战第 8 天）,Final Audit Failed! Rep -1 (+$4 to retool & retry Day 8),最終監査不合格！評判 -1（+$4で再編し第8日へ再挑戦）
+TUT_TITLE,10 秒上手《纸上值班：伪员审查》,10-Second Quick Guide,10秒でわかる遊び方ガイド
+TUT_STEP_1,1. 扫 4 项抓伪员：核对【公章颜色/形状/倒置】【有效期】【机构名】与顶部【今日政令】。发现破绽点红钮「驳回抓鬼」赚 +$2（每回合限 2 枚印章，误报真员工扣 1 声望）！,1. Spot Fakes (4 Fields): Check Stamp (color/shape/upside-down), Expiry, Agency Name & Top Directives. Reject fakes for +$2 (max 2 stamps/day; false accuse = -1 Rep)!,1. 4項目で偽者発見：公印・有効期限・機関名・上部通達を確認。偽者を却下で +$2（1日2回まで・誤却下は評判-1）！
+TUT_STEP_2,2. 5 槽排班凑羁绊：拖拽或点击底部 5 个工位调换顺序（从左到右触发）。凑齐 2/4 财务(结余倍率)、法务(护盾/4法务驯化内鬼变2倍业绩!)、安保(连击)、茶水间(永久浓咖啡)、档案室(交接+自动标红)。,2. Arrange 5-Slot Queue: Drag or click slots to reorder (triggers Left → Right). Build Synergies: Audit (budget mult), Comply (shields & 4-Comply tames impostors into 2x score!), Sec (chains), Pantry (perm Coffee), Archive (handoff + auto-red clues).,2. 5枠隊列＆シナジー：ドラッグ/クリックで入替（左→右発動）。財務(倍率)・法務(盾＆4人で偽者調教2倍!)・保安(連鎖)・給湯室(永久珈琲)・資料室(引継ぎ＋自動警告)を組もう。
+TUT_STEP_3,3. 扛过 8 天危机：看右侧【今日危机预告】针对排班，点击「下班铃响·开始结算」达标过关；若误招内鬼可在战后免费($0)开除，或留给 4 法务强行压榨！,3. Survive 8 Days: Read the Crisis Preview on the right, then hit End Shift. Exposed impostors can be fired for $0 after battle—or tamed by 4 Comply!,3. 8日間の危機を突破：右の危機予告に合わせて決算開始！発覚した偽者は戦後に無料($0)解雇するか、法務4で強制労働させよう！
+TUT_START_BTN,明白，立刻开始值班 ▶,Got it — Start Shift! ▶,了解、シフト開始！ ▶
 SUMMARY_SCORE,最终业绩：{score} / 目标业绩线：{target},Final Output: {score} / Target: {target},最終業績：{score} / 目標ライン：{target}
 END_VICTORY,恭喜通关！你成功扛过了全部 8 天值班危机与总部终极审计！,VICTORY! You survived all 8 days & the HQ Final Audit!,クリア！全8日間の危機と本部最終監査を乗り越えました！
 END_GAMEOVER,声望归零，你被异常事务局撤职了。,GAME OVER. Reputation hit 0.,ゲームオーバー。評判が0になりました。

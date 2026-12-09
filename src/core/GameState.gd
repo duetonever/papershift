@@ -255,8 +255,16 @@ func finish_battle_playback() -> void:
 func advance_to_next_day() -> void:
 	if phase != Phase.DAY_SUMMARY:
 		return
+	var last_won: bool = bool(last_battle_result.get("victory", false))
 	if day >= max_days:
-		phase = Phase.VICTORY if reputation > 0 else Phase.GAME_OVER
+		if last_won:
+			phase = Phase.VICTORY
+			return
+		if reputation <= 0:
+			phase = Phase.GAME_OVER
+			return
+		# Failed Final Boss with remaining reputation: stay on final day for a retry!
+		_begin_day()
 		return
 	day += 1
 	_begin_day()
