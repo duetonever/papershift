@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "achievements": [
+    {
+      "id": "ach_first_impostor",
+      "title_key": "META_ACH_FIRST_IMPOSTOR_TITLE",
+      "desc_key": "META_ACH_FIRST_IMPOSTOR_DESC",
+      "condition_type": "TOTAL_IMPOSTORS_CAUGHT",
+      "threshold": 1
+    },
+    {
+      "id": "ach_impostor_hunter_10",
+      "title_key": "META_ACH_IMPOSTOR_HUNTER_TITLE",
+      "desc_key": "META_ACH_IMPOSTOR_HUNTER_DESC",
+      "condition_type": "TOTAL_IMPOSTORS_CAUGHT",
+      "threshold": 10
+    },
+    {
+      "id": "ach_first_victory",
+      "title_key": "META_ACH_FIRST_VICTORY_TITLE",
+      "desc_key": "META_ACH_FIRST_VICTORY_DESC",
+      "condition_type": "TOTAL_VICTORIES",
+      "threshold": 1
+    },
+    {
+      "id": "ach_flawless_victory",
+      "title_key": "META_ACH_FLAWLESS_VICTORY_TITLE",
+      "desc_key": "META_ACH_FLAWLESS_VICTORY_DESC",
+      "condition_type": "FLAWLESS_VICTORY",
+      "threshold": 1
+    },
+    {
+      "id": "ach_tame_impostor",
+      "title_key": "META_ACH_TAME_IMPOSTOR_TITLE",
+      "desc_key": "META_ACH_TAME_IMPOSTOR_DESC",
+      "condition_type": "IMPOSTOR_TAMED",
+      "threshold": 1
+    },
+    {
+      "id": "ach_score_100",
+      "title_key": "META_ACH_SCORE_100_TITLE",
+      "desc_key": "META_ACH_SCORE_100_DESC",
+      "condition_type": "HIGHEST_SINGLE_DAY_SCORE",
+      "threshold": 100
+    },
+    {
+      "id": "ach_surplus_budget_50",
+      "title_key": "META_ACH_SURPLUS_50_TITLE",
+      "desc_key": "META_ACH_SURPLUS_50_DESC",
+      "condition_type": "SURPLUS_BUDGET_WIN",
+      "threshold": 50
+    },
+    {
+      "id": "ach_endless_day_10",
+      "title_key": "META_ACH_ENDLESS_10_TITLE",
+      "desc_key": "META_ACH_ENDLESS_10_DESC",
+      "condition_type": "HIGHEST_ENDLESS_DAY",
+      "threshold": 10
+    },
+    {
+      "id": "ach_all_archetypes",
+      "title_key": "META_ACH_ALL_ARCHETYPES_TITLE",
+      "desc_key": "META_ACH_ALL_ARCHETYPES_DESC",
+      "condition_type": "ALL_ARCHETYPES_CLEARED",
+      "threshold": 5
+    },
+    {
+      "id": "ach_clean_victory",
+      "title_key": "META_ACH_CLEAN_VICTORY_TITLE",
+      "desc_key": "META_ACH_CLEAN_VICTORY_DESC",
+      "condition_type": "CLEAN_VICTORY",
+      "threshold": 1
+    }
+  ]
+}
