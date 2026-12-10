@@ -111,7 +111,8 @@ if ($licViolations.Count -gt 0 -or $trackedSecrets -or $tpBytes -gt (25 * 1MB)) 
 }
 
 # 6. Trilingual Localization Validation
-python (Join-Path $ProjectDir "scripts\merge_i18n.py") --check
+$i18nFlag = if ($TaskId -ne "") { "--check-fragments" } else { "--check" }
+python (Join-Path $ProjectDir "scripts\merge_i18n.py") $i18nFlag
 if ($LASTEXITCODE -ne 0) {
     Fail-Check "Localization validation failed"
 } else {

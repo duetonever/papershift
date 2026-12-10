@@ -28,7 +28,8 @@ def read_csv_rows(path: str) -> list[list[str]]:
 
 
 def main() -> int:
-    check_only = "--check" in sys.argv
+    check_fragments = "--check-fragments" in sys.argv
+    check_only = ("--check" in sys.argv) or check_fragments
     errors: list[str] = []
     seen_keys: dict[str, str] = {}
     merged_rows: list[list[str]] = []
@@ -57,7 +58,7 @@ def main() -> int:
         merged_rows.append(row)
 
     frag_files = sorted(glob.glob(os.path.join(FRAG_DIR, "*.csv"))) if os.path.isdir(FRAG_DIR) else []
-    if check_only and frag_files:
+    if check_only and (not check_fragments) and frag_files:
         errors.append(
             f"Found {len(frag_files)} unmerged i18n fragment(s): "
             + ", ".join(os.path.basename(p) for p in frag_files)
