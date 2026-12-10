@@ -1,0 +1,48 @@
+keys,zh_CN,en,ja
+TIP_CODEX_BTN,政令速查,Codex,通達早見
+TIP_CODEX_BTN_DESC,打开今日政令与五部门公章/工号前缀速查表,Open today's directives & 5-dept stamp/badge quick reference,本日の通達と5部署の公印・番号早見表を開く
+TIP_TOP_DAY,当前工作日进度：扛过全部 8 天危机并击败第 8 天总部终极审计即获胜。,Current workday progress: survive all 8 shifts and clear the Day 8 HQ Final Audit to win.,現在の営業日進行度：全8日間の危機と第8日の本部最終監査を突破すれば勝利。
+TIP_TOP_BUDGET,"当前可用预算：用于录用员工与刷新窗口；抓获伪员 +$2，过关拨款 +$6；2/4 财务部按结余放大业绩倍率。","Available budget for hiring and rerolls; +$2 per caught impostor, +$6 shift stipend; 2/4 Audit scales score from surplus.","採用と更新に使う予算。偽者摘発で+$2、合格支給+$6。財務2/4で余剰予算に応じて業績倍率アップ。"
+TIP_TOP_REP,"异常事务局声望（上限 3）：误报真员工或考核未达标各扣 1 点，归零则被撤职。","Bureau Reputation (max 3): -1 on false accusation or missed target. Reaching 0 ends the run.","事務局の評判（最大3）：無実の職員却下や目標未達で-1。0になるとゲームオーバー。"
+TIP_TOP_STAMPS,"今日剩余驳回印章：用于驳回伪员赚 +$2 赏金；每日自动补满，4 档案室额外 +1 枚。","Remaining Reject Stamps today: reject fakes for +$2 bounty. Refills daily; 4-Archive grants +1 stamp/day.","本日の残り却下スタンプ：偽者を却下して+$2獲得。毎日補充され、資料室4人で+1個。"
+TIP_TOP_RULES,今日生效政令：招聘窗口中违反任一政令的求职者均为伪员！点击「政令速查」查看五部门公章规范。,Active daily directives: any applicant violating a directive is an impostor! Click Codex for the 5-dept stamp table.,本日の有効通達：いずれかに違反する応募者は偽者です！「通達早見」で5部署の公印表を確認可能。
+TIP_CODEX_TITLE,政令与五部门查伪速查卡,Directives & 5-Dept Verification Codex,通達・5部署偽造チェック早見表
+TIP_CODEX_CLOSE,关闭,Close,閉じる
+TIP_CODEX_RULES_HDR,今日生效政令（第 {day} 天）,Active Directives (Day {day}),本日の有効通達（第 {day} 日）
+TIP_CODEX_BASE_CHECK,"基础核验：机构须为【异常事务局】、有效期不早于 2026-12、公章须正置圆形且与部门匹配。","Base Check: Agency must be Bureau of Anomalies, expiry >= 2026-12, upright circle stamp matching dept.","基本確認：機関名は【異常事務局】、期限は2026-12以降、正位置の丸印が部署と一致すること。"
+TIP_CODEX_TABLE_HDR,五部门标准公章与工号前缀对照表,5-Department Standard Stamp & Badge Table,5部署 標準公印・社員番号接頭辞一覧
+TIP_COL_DEPT,部门,Dept,部署
+TIP_COL_PREFIX,标准工号前缀,Badge Prefix,番号接頭辞
+TIP_COL_STAMP,标准公章,Standard Stamp,標準公印
+TIP_STATUS_ACTIVE,[已激活],[ACTIVE],[発動中]
+TIP_STATUS_INACTIVE,[未激活],[LOCKED],[未発動]
+TIP_SYN_TITLE,{dept}羁绊（当前 {count}/{max_tier}）,{dept} Synergy ({count}/{max_tier}),{dept}シナジー（現在 {count}/{max_tier}）
+TIP_SYN_AUDIT_T2,"2 财务：每结余 $5 预算，最终业绩 +10%（上限 6 档 = x1.60）","2 Audit: +10% final score per $5 surplus budget (up to 6 steps = x1.60)","財務2：余剰予算$5ごとに最終業績+10%（上限6段階＝x1.60）"
+TIP_SYN_AUDIT_T4,"4 财务：每结余 $5 预算，最终业绩 +15%（上限 8 档 = x2.20）","4 Audit: +15% final score per $5 surplus budget (up to 8 steps = x2.20)","財務4：余剰予算$5ごとに最終業績+15%（上限8段階＝x2.20）"
+TIP_SYN_COMPLY_T2,"2 法务：每名法务开局为左右邻格各加 1 层护盾（抵挡危机打击与邻格破坏）","2 Comply: Each Comply unit grants +1 Opening Shield to adjacent slots (blocks crisis & sabotage)","法務2：各法務が開幕時に左右隣接枠へシールド+1（危機妨害・隣接破壊を防御）"
+TIP_SYN_COMPLY_T4,"4 法务：开局邻格 +2 层护盾；相邻内鬼反水强转为 2x 业绩（穿透总部盾且免疫暗访）","4 Comply: +2 Opening Shields adjacent; tames adjacent impostors into 2x score (pierces Boss shield & Media Audit)","法務4：隣接シールド+2；隣接偽者の裏切りを2倍業績へ強制変換（本部盾貫通・取材無効）"
+TIP_SYN_SEC_T2,"2 安保：左侧队友行动后，右侧安保追加 50% 战力追击（保底 2 点，链深上限 3）","2 Security: When left ally acts, right Security triggers a 50% follow-up strike (min 2 pts, max chain 3)","保安2：左の味方行動後、右の保安が戦力50%で追撃（最低2点・連鎖上限3）"
+TIP_SYN_SEC_T4,"4 安保：追击系数升至 100% 战力（保底 3 点，链深上限 3）","4 Security: Follow-up strike scales to 100% power (min 3 pts, max chain 3)","保安4：追撃倍率が戦力100%に上昇（最低3点・連鎖上限3）"
+TIP_SYN_PANTRY_T2,"2 茶水间：浓咖啡额外 +2 永久战力；单员咖啡 >= 8 触发咖啡因过载（55% 额外再动）","2 Pantry: +2 extra perm Coffee power; >= 8 Coffee triggers Caffeine Overdrive (55% bonus action)","給湯室2：永久珈琲さらに+2；珈琲8以上でカフェイン過負荷（55%追加行動）"
+TIP_SYN_PANTRY_T3,"3 茶水间：浓咖啡额外 +3 永久战力；单员咖啡 >= 6 触发咖啡因过载（100% 额外再动）","3 Pantry: +3 extra perm Coffee power; >= 6 Coffee triggers Caffeine Overdrive (100% bonus action)","給湯室3：永久珈琲さらに+3；珈琲6以上でカフェイン過負荷（100%追加行動）"
+TIP_SYN_ARCHIVE_T2,"2 档案室：每次刷新自动标红 1 处可疑字段；档案员交接 50% 战力给右格并触发再动","2 Archive: Auto-highlights 1 suspicious field per shop roll; Handoff passes 50% power to right ally & acts","資料室2：更新毎に怪しい項目を1箇所赤表示；右枠へ50%引継ぎ再行動"
+TIP_SYN_ARCHIVE_T4,"4 档案室：每日驳回印章 +1（共 3 枚）；交接继承比例升至 75%","4 Archive: +1 Reject Stamp per day (3/day); Handoff inheritance rises to 75%","資料室4：毎日の却下スタンプ+1（計3個）；引継ぎ割合が75%に上昇"
+TIP_SLOT_TITLE,{slot}号位 · {name}（{dept}）,Slot {slot} · {name} ({dept}),{slot}番枠・{name}（{dept}）
+TIP_SLOT_POWER,基础战力：{base}  |  预计生效战力：{eff},Base Power: {base}  |  Effective Power: {eff},基礎戦力：{base}  |  予想実効戦力：{eff}
+TIP_SLOT_COFFEE_STACK,永久浓咖啡叠层：+{val},Permanent Coffee Stacks: +{val},永久珈琲スタック：+{val}
+TIP_SLOT_COFFEE_OVERDRIVE,永久浓咖啡叠层：+{val}（咖啡因过载就绪！）,Permanent Coffee Stacks: +{val} (Caffeine Overdrive Ready!),永久珈琲スタック：+{val}（カフェイン過負荷準備完了！）
+TIP_SLOT_SKILL,员工技能：{desc},Unit Skill: {desc},職員スキル：{desc}
+TIP_SLOT_SHIELD_ACTIVE,开局法务护盾预览：+{val} 层（来自 {adj} 名相邻法务）,Opening Comply Shield Preview: +{val} (from {adj} adjacent Comply),開幕法務シールド予想：+{val} 層（隣接法務 {adj} 名）
+TIP_SLOT_SHIELD_INACTIVE,"开局护盾提示：邻格有法务，凑齐 2 法务即可激活开局护盾",Shield Hint: Adjacent to Comply — reach 2 Comply to activate Opening Shields,シールドヒント：法務隣接中・法務2人で開幕シールド発動
+TIP_SLOT_TAME_ACTIVE,4 法务驯化预览：生效中！相邻法务将反水强转为 2x 业绩并穿透总部护盾,4-Comply Tame Preview: ACTIVE! Adjacent Comply flips betrayal into 2x score & pierces Boss shields,法務4調教予想：発動中！隣接法務が裏切りを2倍業績へ変換＆本部盾貫通
+TIP_SLOT_TAME_NEED_ADJ,"4 法务驯化提示：已凑齐 4 法务，将此暴露内鬼移至法务邻格即可驯化！",4-Comply Tame Hint: Move this exposed impostor next to a Comply unit to tame!,法務4調教ヒント：この発覚偽者を法務の隣に動かすと調教可能！
+TIP_SLOT_TAME_WARN,"已暴露内鬼警告：建议点击免费开除($0)，或凑齐 4 法务邻格驯化！",Exposed Impostor Warning: Fire for $0 or build 4 Comply adjacent to tame!,正体露見警告：無料解雇($0)するか、法務4人を隣接させて調教しよう！
+TIP_COMBO_PANTRY_RIGHT,茶水间联动：将给 {slot}号位 {name} 永久叠加 +{val} 浓咖啡,Pantry Combo: Brews +{val} permanent Coffee for Slot {slot} {name},給湯室連携：{slot}番枠 {name} に永久珈琲 +{val} を付与
+TIP_COMBO_PANTRY_TEAM,茶水间联动：为全队非茶水间员工本场提供 +{val} 临时战力,Pantry Combo: Grants +{val} temp power to all non-Pantry allies,給湯室連携：給湯室以外の全味方に一時戦力 +{val}
+TIP_COMBO_PANTRY_EMPTY,"茶水间提示：右侧暂无非茶水间员工，请将主力输出放至右侧！",Pantry Hint: No non-Pantry ally to the right — place a carry to the right!,給湯室ヒント：右側に給湯室以外の味方がいません。主力を右側へ配置しよう！
+TIP_COMBO_ARCHIVE_RIGHT,档案交接联动：传递 {pct}% 战力给 {slot}号位 {name} 并触发再动！,Archive Handoff: Passes {pct}% power to Slot {slot} {name} & triggers extra action!,資料室引継ぎ：{slot}番枠 {name} へ戦力{pct}%を渡して再行動！
+TIP_COMBO_ARCHIVE_EMPTY,档案交接提示：右侧放入非茶水间员工即可触发交接再动！,Archive Hint: Place a non-Pantry ally to the right to trigger Handoff!,資料室ヒント：右隣に給湯室以外の味方を置くと引継ぎ再行動！
+TIP_COMBO_SEC_RIGHT,"安保追击联动：本位行动后，{slot}号位 {name} 触发 {pct}% 追击！","Security Combo: After this slot acts, Slot {slot} {name} follows up at {pct}% power!","保安追撃連携：この枠の行動後、{slot}番枠 {name} が戦力{pct}%で追撃！"
+TIP_COMBO_SEC_LEFT,"安保追击就绪：{slot}号位 {name} 行动后，本位追加 {pct}% 追击！",Security Ready: Follows up at {pct}% power after Slot {slot} {name} acts!,保安追撃待機：{slot}番枠 {name} の行動後に戦力{pct}%で追撃！
+TIP_SLOT_EMPTY_HINT,"空缺工位：从上方招聘窗口录用员工，或拖拽/点击已有工位换位。","Empty Slot: Hire from the Hiring Window above, or drag/click slots to swap.","空き枠：上の採用窓口から採用するか、ドラッグ/クリックで入替可能。"
+TIP_BTN_FIRE_HINT,免费($0)开除该工位员工以腾出空位或清除暴露内鬼。,Dismiss this unit for $0 to free the slot or remove an exposed impostor.,この枠の職員を無料($0)で解雇し、枠を空けるか偽者を排除します。
