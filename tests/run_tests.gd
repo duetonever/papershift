@@ -16,6 +16,7 @@ func _initialize() -> void:
 	_test_economy_cap_and_save_schema(data)
 	_test_asset_vault_integration()
 	_test_main_scene_loads()
+	_test_modular_2d_views()
 
 	print("=== Summary: %d passed, %d failed ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -345,6 +346,88 @@ func _test_main_scene_loads() -> void:
 		_assert_true(inst is MainDesk, "MainDesk.tscn instantiates MainDesk cleanly")
 		inst.free()
 	print("[PASS] MainDesk.tscn scene load & script typing check")
+
+
+func _test_modular_2d_views() -> void:
+	# 1. Verify MainDesk.gd stays a slim orchestrator (strictly < 220 lines) per ROADMAP M3-01
+	var src_file: FileAccess = FileAccess.open("res://src/ui/MainDesk.gd", FileAccess.READ)
+	_assert_true(src_file != null, "Opened res://src/ui/MainDesk.gd for line-budget check")
+	var line_count: int = 0
+	if src_file != null:
+		var raw_text: String = src_file.get_as_text().strip_edges(false, true)
+		line_count = raw_text.split("\n").size()
+		src_file.close()
+	_assert_true(line_count < 220, "MainDesk.gd converged strictly below 220 lines (got %d)" % line_count)
+
+	# 2. Instantiate MainDesk into SceneTree root and verify all 5 modular views + broadcast signals
+	var packed: PackedScene = load("res://src/ui/MainDesk.tscn") as PackedScene
+	var desk: MainDesk = packed.instantiate() as MainDesk
+	root.add_child(desk)
+	desk.initialize_desk()
+	# Re-seed deterministically so CI tests are 100% immune to wall-clock RNG flakes
+	desk.state.start_new_run(desk.data, 1001, 8)
+	desk._refresh_all()
+
+	_assert_true(desk.top_bar_view is TopBarView, "TopBarView mounted cleanly")
+	_assert_true(desk.shop_window_view is ShopWindowView, "ShopWindowView mounted cleanly")
+	_assert_true(desk.crisis_panel_view is CrisisPanelView, "CrisisPanelView mounted cleanly")
+	_assert_true(desk.roster_queue_view is RosterQueueView, "RosterQueueView mounted cleanly")
+	_assert_true(desk.battle_overlay_view is BattleOverlayView, "BattleOverlayView mounted cleanly")
+	_assert_true(desk.has_signal("state_synced"), "MainDesk exposes state_synced broadcast signal")
+	_assert_true(desk.has_signal("battle_event_played"), "MainDesk exposes battle_event_played broadcast signal")
+	_assert_true(desk.has_signal("player_feedback_event"), "MainDesk exposes player_feedback_event broadcast signal")
+
+	# 3. Verify interactive signal flow (tutorial close, language switch, bounds safety, hire, swap, step & skip)
+	var synced_hits: Array[int] = [0]
+	var played_events: Array[Dictionary] = []
+	var feedback_kinds: Array[String] = []
+	desk.state_synced.connect(func(_s: GameState, _sel: int, _hl: int) -> void: synced_hits[0] += 1)
+	desk.battle_event_played.connect(func(ev: Dictionary) -> void: played_events.append(ev))
+	desk.player_feedback_event.connect(func(kind: String, _p: Dictionary) -> void: feedback_kinds.append(kind))
+
+	desk.battle_overlay_view.set_tutorial_visible(false)
+	_assert_true(not desk.battle_overlay_view.tutorial_backdrop.visible, "Tutorial overlay closes via BattleOverlayView")
+
+	desk.top_bar_view.language_selected.emit("en")
+	_assert_true(TranslationServer.get_locale() == "en", "TopBarView switches locale to en")
+	desk.top_bar_view.language_selected.emit("ja")
+	_assert_true(TranslationServer.get_locale() == "ja", "TopBarView switches locale to ja")
+	desk.top_bar_view.language_selected.emit("zh_CN")
+
+	# Bounds safety & sfx == null resilience regression (Ring-2 Checker harness)
+	var saved_sfx: SfxSynth = desk.sfx
+	desk.sfx = null
+	desk.top_bar_view.mute_toggled.emit()
+	desk.roster_queue_view.slot_clicked.emit(-1)
+	desk.roster_queue_view.slot_clicked.emit(99)
+	desk.sfx = saved_sfx
+	_assert_true(desk.selected_slot_index == -1, "Out-of-bounds slot clicks and null sfx handled safely")
+
+	# Pick a guaranteed non-Pantry offer so Day 1 battle always emits >= 1 action event
+	var hire_idx: int = 0
+	for i: int in range(desk.state.shop_offers.size()):
+		if String(desk.state.shop_offers[i].get("dept", "")) != "PANTRY":
+			hire_idx = i
+			break
+	desk.shop_window_view.hire_requested.emit(hire_idx)
+	_assert_true(not desk.state.slots[0].is_empty(), "ShopWindowView hire_requested hires into slot 0")
+	desk.roster_queue_view.slot_swapped.emit(0, 1)
+	_assert_true(desk.state.slots[0].is_empty() and not desk.state.slots[1].is_empty(), "RosterQueueView slot_swapped moves unit 0 -> 1")
+
+	desk.crisis_panel_view.start_battle_requested.emit()
+	_assert_true(desk.state.phase == GameState.Phase.BATTLE_SIMULATION, "CrisisPanelView starts battle simulation")
+	desk.battle_overlay_view._process(BattleOverlayView.STEP_DURATION_NORMAL + 0.05)
+	_assert_true(played_events.size() >= 1, "battle_event_played broadcast fired during playback step (count=%d)" % played_events.size())
+	if desk.state.phase == GameState.Phase.BATTLE_SIMULATION:
+		desk.battle_overlay_view.skip_playback()
+	_assert_true(desk.state.phase == GameState.Phase.DAY_SUMMARY, "BattleOverlayView playback finishes to DAY_SUMMARY")
+	_assert_true(synced_hits[0] >= 4, "state_synced broadcast fired across view interactions (count=%d)" % synced_hits[0])
+	_assert_true(feedback_kinds.has("hire") and feedback_kinds.has("swap") and feedback_kinds.has("battle_finished"),
+		"player_feedback_event emitted hire, swap, battle_finished (got %s)" % str(feedback_kinds))
+
+	root.remove_child(desk)
+	desk.free()
+	print("[PASS] Modular 2D Views (M3-01: 5 views, MainDesk=%d lines, broadcast signals & full interaction flow)" % line_count)
 
 
 func _make_board_unit(u_def: Dictionary, is_imp: bool) -> Dictionary:
