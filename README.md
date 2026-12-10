@@ -31,7 +31,7 @@
 - **纯逻辑无头核心（`/src/core/`）**：全部继承 `RefCounted`，严禁引用 `SceneTree` / `Node`，毫秒级无头单测与蒙特卡洛模拟。
 - **双层防死循环熔断**：`BattleSimulator.gd` 写死 `MAX_STEPS = 120` 与 `MAX_CHAIN_DEPTH = 3`，所有战斗接收确定性 `rng_seed` 并只操作快照，确保 100% 可复现、零无限递归。
 - **合规资产与零硬编码**：零 GPL/AGPL 依赖；已通过 AssetVault 接入单作者 **Kenney CC0** UI 按钮、部门/HUD 图标与 `.ogg` 办公音效（精选 27 文件仅 61.2 KB，经 [AssetRegistry.gd](./src/ui/AssetRegistry.gd) 统一加载并自动维护 [CREDITS.md](./CREDITS.md)）；脚本内无硬编码显示文本，全部经 `TranslationServer` 渲染。
-- **多 AI 协作硬门禁**：详见 [AGENTS.md](./AGENTS.md)、[docs/ROADMAP.md](./docs/ROADMAP.md)、[docs/TASK_BOARD.md](./docs/TASK_BOARD.md) 与第一性原理对抗性审查报告 [docs/REDTEAM_AUDIT_MULTI_AI.md](./docs/REDTEAM_AUDIT_MULTI_AI.md)，合流前强制通过 `.\scripts\ai_gate.ps1` 机械门禁。
+- **多 AI 协作硬门禁与视觉宪章**：基于 Anthropic Orchestrator-Workers / OpenAI Harness Engineering / Google Cloud Multi-Agent / OWASP Agentic Top 10 (2026) 构建四角色隔离与三环 Maker-Checker 审查体系（[AGENTS.md](./AGENTS.md)、[docs/MULTI_AI_GOVERNANCE.md](./docs/MULTI_AI_GOVERNANCE.md)、[docs/ART_BIBLE.md](./docs/ART_BIBLE.md)、[docs/ROADMAP.md](./docs/ROADMAP.md)、[docs/TASK_BOARD.md](./docs/TASK_BOARD.md)、[docs/REDTEAM_AUDIT_MULTI_AI.md](./docs/REDTEAM_AUDIT_MULTI_AI.md)），合流前强制通过 `.\scripts\ai_gate.ps1 -TaskId <ID>` 机械门禁。
 
 ---
 
@@ -96,13 +96,16 @@ paper-shift-impostor-desk/
 │   ├── run_tests.gd             # Layer-1 无头自动化单元测试套件 (56 项)
 │   └── balance_sim.gd           # 1,000 局无头蒙特卡洛平衡模拟器 (支持 --assert-balance)
 ├── scripts/
-│   ├── ai_gate.ps1              # 多 AI 合并前强制机械门禁 (-Full 含平衡+PCK验证)
+│   ├── ai_gate.ps1              # 多 AI 合并前强制机械门禁 (v2: 含写边界/3D性能/平衡/PCK)
+│   ├── check_task_scope.py      # 解析 TASK_BOARD.md 强制校验分支 Owned Paths 写白名单
 │   ├── merge_i18n.py            # 防冲突三语分片合并与完整性校验工具
 │   └── export_builds.ps1        # 一键单测门禁 + Windows / Web (itch.io) 导出脚本
 └── docs/
-    ├── ROADMAP.md               # 里程碑 3–4 多 AI 并行开发路线图
-    ├── TASK_BOARD.md            # 多 AI 任务认领看板与独占锁登记表
-    ├── REDTEAM_AUDIT_MULTI_AI.md# 第一性原理多 AI 协作对抗性审查报告
+    ├── MULTI_AI_GOVERNANCE.md   # 四角色拓扑、三环 Maker-Checker 审查与 OWASP 边界治理
+    ├── ART_BIBLE.md             # 2.5D 混合架构 (Kenney 2D + KayKit 3D) 美术与动效宪章
+    ├── ROADMAP.md               # 里程碑 3–4 多 AI 并行与 3D 棋盘路线图 (v2)
+    ├── TASK_BOARD.md            # 多 AI 任务包看板、Owned Paths 白名单与独占锁表
+    ├── REDTEAM_AUDIT_MULTI_AI.md# 第一性原理 12 项对抗性审查报告 (v2)
     └── balance_report.md        # 1,000 局调优前后数值平衡完整报表
 ```
 
@@ -147,5 +150,5 @@ godot --headless --path . --script res://tests/balance_sim.gd -- --assert-balanc
 
 - [x] **里程碑 1（白模止损期）**：纯逻辑无头核心、单屏三区白模、Layer-1 自动门禁单测
 - [x] **里程碑 2（全量 MVP 闭环）**：30 员工、5 羁绊、6 破绽、8 天 PvE Boss、拖拽换位、1,000 局蒙特卡洛平衡调优、10 秒新手引导、AssetVault Kenney CC0 首批 UI/图标/音频接入与多 AI 协作规范落盘
-- [ ] **里程碑 3（多 AI 并行打磨与公开试玩）**：详见 [docs/ROADMAP.md](./docs/ROADMAP.md) 与 [docs/TASK_BOARD.md](./docs/TASK_BOARD.md)（`M3-01` UI 模块拆解 → 4 路并行质感/CJK 字体/悬停图鉴/局外成就 → itch.io 公开试玩止损门禁）
+- [ ] **里程碑 3（2.5D 3D 桌案棋盘 + 多 AI 并行打磨与公开试玩）**：详见 [docs/ROADMAP.md](./docs/ROADMAP.md) 与 [docs/ART_BIBLE.md](./docs/ART_BIBLE.md)（`M3-01` UI 拆解 → `M3-01B` KayKit CC0 3D 棋盘骨架 → 4 路并行 3D/2D 轻量 Tween 动效 / Noto CJK 字体 / 悬停图鉴 / 局外成就与无尽加班 → itch.io 公开试玩止损门禁）
 - [ ] **里程碑 4（Steamworks 发行冲刺）**：`PlatformBridge` 接入 GodotSteam 成就与云存档、主视觉胶囊图、上线 Steam 商店页与免费 Demo

@@ -1,5 +1,7 @@
 ﻿param(
     [switch]$Full,
+    [string]$TaskId = "",
+    [string]$BaseBranch = "main",
     [string]$GodotConsole = "D:\外国语学院2024级翻译班林港\Godot_v4.7.1-stable_win64_console.exe",
     [string]$ProjectDir = "E:\project\paper-shift-impostor-desk"
 )
@@ -16,11 +18,21 @@ function Pass-Check([string]$msg) {
     Write-Host "[PASS] $msg" -ForegroundColor Green
 }
 
-Write-Host "=== Paper Shift: Multi-AI Mechanical Verification Gate ===" -ForegroundColor Cyan
+Write-Host "=== Paper Shift: Multi-AI Mechanical Verification Gate (v2 Harness) ===" -ForegroundColor Cyan
 
-# 1. Core Purity Check (zero Node/SceneTree/UI references in src/core)
+# 0. Optional Task Write-Boundary Check (OWASP Least Agency)
+if ($TaskId -ne "") {
+    python (Join-Path $ProjectDir "scripts\check_task_scope.py") --task $TaskId --base $BaseBranch
+    if ($LASTEXITCODE -ne 0) {
+        Fail-Check "Task write-boundary check failed for $TaskId"
+    } else {
+        Pass-Check "Task Write-Boundary: all edits strictly inside Owned Paths for $TaskId"
+    }
+}
+
+# 1. Core Purity Check (zero Node/Node3D/SceneTree/UI references in src/core)
 $coreFiles = Get-ChildItem (Join-Path $ProjectDir "src\core") -Filter "*.gd"
-$forbiddenCorePattern = '\b(Node|Control|SceneTree|get_tree|AssetRegistry|Texture2D|AudioStream|MainDesk)\b'
+$forbiddenCorePattern = '\b(Node|Node3D|Control|SceneTree|get_tree|AssetRegistry|Texture2D|AudioStream|MainDesk|DeskStage3D)\b'
 $coreViolations = @()
 foreach ($f in $coreFiles) {
     $hits = Select-String -Path $f.FullName -Pattern $forbiddenCorePattern
@@ -29,7 +41,7 @@ foreach ($f in $coreFiles) {
 if ($coreViolations.Count -gt 0) {
     Fail-Check "Pure-logic violation in src/core/: $($coreViolations[0].Filename):$($coreViolations[0].LineNumber)"
 } else {
-    Pass-Check "Core Purity: src/core/*.gd has zero Node/SceneTree/UI dependencies"
+    Pass-Check "Core Purity: src/core/*.gd has zero Node/Node3D/SceneTree/UI dependencies"
 }
 
 # 2. ForgeryValidator Honesty Check (must never peek at hidden is_impostor)
@@ -54,7 +66,29 @@ if (($simText -match 'const MAX_STEPS:\s*int\s*=\s*(\d+)') -and ([int]$Matches[1
     Fail-Check "BattleSimulator.gd MAX_STEPS missing or > 120"
 }
 
-# 4. License Whitelist & Secret Leak Check
+# 4. 3D Stage Read-Only & WebGL2 Performance Redlines (when src/scene3d exists)
+$scene3dDir = Join-Path $ProjectDir "src\scene3d"
+if (Test-Path $scene3dDir) {
+    $s3dFiles = Get-ChildItem $scene3dDir -Recurse -Include "*.gd","*.tscn","*.tres"
+    $webglKiller = '(ssao_enabled|ssil_enabled|glow_enabled|sdfgi_enabled|volumetric_fog_enabled)\s*=\s*true'
+    $stateMut = '\bstate\.(budget|reputation|day|slots\[)\s*(=|\+=|-=)'
+    $s3dViolations = @()
+    foreach ($sf in $s3dFiles) {
+        $h1 = Select-String -Path $sf.FullName -Pattern $webglKiller
+        $h2 = Select-String -Path $sf.FullName -Pattern $stateMut
+        if ($h1) { $s3dViolations += $h1 }
+        if ($h2) { $s3dViolations += $h2 }
+    }
+    if ($s3dViolations.Count -gt 0) {
+        Fail-Check "3D Stage Redline violated (WebGL2 killer or GameState mutation): $($s3dViolations[0].Filename):$($s3dViolations[0].LineNumber)"
+    } else {
+        Pass-Check "3D Stage Guardrails: zero WebGL2 post-FX killers and read-only state discipline"
+    }
+} else {
+    Pass-Check "3D Stage Guardrails: armed (awaiting M3-01B creation of src/scene3d/)"
+}
+
+# 5. License Whitelist, Asset Budget (<= 25 MB) & Secret Leak Check
 $badLicFiles = @((Join-Path $ProjectDir "CREDITS.md"), (Join-Path $ProjectDir ".assetvault-used.json"))
 $licViolations = @()
 foreach ($lf in $badLicFiles) {
@@ -64,13 +98,19 @@ foreach ($lf in $badLicFiles) {
     }
 }
 $trackedSecrets = git -C $ProjectDir ls-files "*.env" ".assetvault.env"
-if ($licViolations.Count -gt 0 -or $trackedSecrets) {
-    Fail-Check "License/Secret violation detected (GPL/AGPL/SA-NC or tracked .env)"
+$tpDir = Join-Path $ProjectDir "assets\third_party"
+$tpBytes = 0
+if (Test-Path $tpDir) {
+    $tpBytes = (Get-ChildItem $tpDir -Recurse -File | Measure-Object -Property Length -Sum).Sum
+}
+$tpMB = [math]::Round($tpBytes / 1MB, 2)
+if ($licViolations.Count -gt 0 -or $trackedSecrets -or $tpBytes -gt (25 * 1MB)) {
+    Fail-Check "License/Secret/Asset-Budget violation (size=${tpMB}MB / 25MB max)"
 } else {
-    Pass-Check "License & Secret Safety: CC0/MIT/Apache/BSD/OFL clean, zero tracked .env"
+    Pass-Check "License, Secret & Asset Budget: CC0/MIT/Apache/BSD/OFL clean, zero .env, third_party=${tpMB}MB (<=25MB)"
 }
 
-# 5. Trilingual Localization Validation
+# 6. Trilingual Localization Validation
 python (Join-Path $ProjectDir "scripts\merge_i18n.py") --check
 if ($LASTEXITCODE -ne 0) {
     Fail-Check "Localization validation failed"
@@ -78,7 +118,7 @@ if ($LASTEXITCODE -ne 0) {
     Pass-Check "Localization Sync: zero duplicates, zero missing zh_CN/en/ja cells"
 }
 
-# 6. Layer-1 Godot Headless Unit Tests
+# 7. Layer-1 Godot Headless Unit Tests
 & $GodotConsole --headless --path $ProjectDir --script res://tests/run_tests.gd
 if ($LASTEXITCODE -ne 0) {
     Fail-Check "Layer-1 headless unit tests failed"
@@ -86,7 +126,7 @@ if ($LASTEXITCODE -ne 0) {
     Pass-Check "Layer-1 Headless Unit Tests passed"
 }
 
-# 7. MainDesk Scene Headless Boot Smoke Test
+# 8. MainDesk Scene Headless Boot Smoke Test
 & $GodotConsole --headless --path $ProjectDir --quit-after 3
 if ($LASTEXITCODE -ne 0) {
     Fail-Check "MainDesk.tscn headless boot smoke test failed"
@@ -94,7 +134,7 @@ if ($LASTEXITCODE -ne 0) {
     Pass-Check "MainDesk.tscn Headless Boot passed"
 }
 
-# 8. Full Mode: 1,000-Run Balance Band Assertion + PCK Boot Verification
+# 9. Full Mode: 1,000-Run Balance Band Assertion + PCK Boot Verification
 if ($Full) {
     Write-Host "=== Running Full Gate: 1,000-Run Balance Band + Standalone PCK Boot ===" -ForegroundColor Cyan
     & $GodotConsole --headless --path $ProjectDir --script res://tests/balance_sim.gd -- --assert-balance
