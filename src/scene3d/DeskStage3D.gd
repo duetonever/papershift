@@ -13,6 +13,7 @@ var world_env: WorldEnvironment = null
 var slot_trays: Array[SlotTray3D] = []
 var stamp_prop: StampProp3D = null
 var boss_shields: Array[MeshInstance3D] = []
+var board_fx: BoardFx3D = null
 
 var _desk_3d_enabled: bool = true
 var _built: bool = false
@@ -201,6 +202,11 @@ func bind_to_desk(desk: Control) -> void:
 
 	if desk.has_signal("state_synced"):
 		desk.connect("state_synced", Callable(self, "_on_desk_state_synced"))
+
+	if board_fx == null:
+		board_fx = BoardFx3D.new()
+		add_child(board_fx)
+	board_fx.bind_to_stage_and_desk(self, desk)
 
 	set_3d_enabled(_desk_3d_enabled, false)
 

@@ -119,12 +119,30 @@ if ($LASTEXITCODE -ne 0) {
     Pass-Check "Localization Sync: zero duplicates, zero missing zh_CN/en/ja cells"
 }
 
-# 7. Layer-1 Godot Headless Unit Tests
+# 7. Layer-1 Godot Headless Unit Tests (Core + Meta + Dual-Res Trilingual Layout QA)
 & $GodotConsole --headless --path $ProjectDir --script res://tests/run_tests.gd
 if ($LASTEXITCODE -ne 0) {
     Fail-Check "Layer-1 headless unit tests failed"
 } else {
     Pass-Check "Layer-1 Headless Unit Tests passed"
+}
+
+if (Test-Path (Join-Path $ProjectDir "tests\test_meta.gd")) {
+    & $GodotConsole --headless --path $ProjectDir --script res://tests/test_meta.gd
+    if ($LASTEXITCODE -ne 0) {
+        Fail-Check "MetaProfile & Endless Overtime tests failed"
+    } else {
+        Pass-Check "MetaProfile, 10 Achievements & Endless Overtime Tests passed"
+    }
+}
+
+if (Test-Path (Join-Path $ProjectDir "tests\test_ui_layout.gd")) {
+    & $GodotConsole --headless --path $ProjectDir --script res://tests/test_ui_layout.gd
+    if ($LASTEXITCODE -ne 0) {
+        Fail-Check "Dual-Resolution Trilingual UI Layout QA failed"
+    } else {
+        Pass-Check "Dual-Resolution (1080p & 1280x800) x Trilingual UI Layout QA passed"
+    }
 }
 
 # 8. MainDesk Scene Headless Boot Smoke Test

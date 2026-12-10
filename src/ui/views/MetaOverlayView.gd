@@ -64,6 +64,13 @@ var _built: bool = false
 var _last_profile: MetaProfile = null
 var _last_catalog: Array[Dictionary] = []
 var _last_force_endless: bool = false
+var _bound_desk: Control = null
+var _career_btn: Button = null
+var _run_impostors: int = 0
+var _run_false_rejects: int = 0
+var _run_tamed: bool = false
+var _run_best_score: int = 0
+var _run_recorded: bool = false
 
 
 func _init() -> void:
@@ -78,13 +85,13 @@ func _ensure_built() -> void:
 	if _built:
 		return
 	_built = true
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 
 	backdrop = ColorRect.new()
 	backdrop.color = Color(0.02, 0.04, 0.09, 0.80)
-	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(backdrop)
 
@@ -229,8 +236,92 @@ func set_overlay_visible(is_visible: bool) -> void:
 
 
 func refresh_locale() -> void:
+	if _career_btn != null:
+		_career_btn.text = tr("META_BTN_OPEN")
 	if _last_profile != null:
 		refresh(_last_profile, _last_catalog, _last_force_endless)
+
+
+func bind_to_desk(desk: Control, profile: MetaProfile = null, ach_catalog: Array[Dictionary] = []) -> void:
+	_ensure_built()
+	if _bound_desk == desk:
+		return
+	_bound_desk = desk
+	_last_profile = profile if profile != null else MetaProfile.new()
+	if profile == null:
+		_last_profile.load_from_file(MetaProfile.DEFAULT_PROFILE_PATH)
+	_last_catalog = ach_catalog if not ach_catalog.is_empty() else MetaProfile.load_achievements_catalog()
+	var top_bar_var: Variant = desk.get("top_bar_view")
+	if top_bar_var is TopBarView:
+		var status_row: HBoxContainer = (top_bar_var as TopBarView).get_status_row()
+		_career_btn = Button.new()
+		_career_btn.name = "BtnCareer"
+		_career_btn.custom_minimum_size = Vector2(96, 36)
+		_career_btn.text = tr("META_BTN_OPEN")
+		_career_btn.pressed.connect(func() -> void:
+			var gs_v: Variant = _bound_desk.get("state")
+			var is_vic: bool = (gs_v is GameState) and ((gs_v as GameState).phase == GameState.Phase.VICTORY)
+			open(_last_profile, _last_catalog, is_vic)
+		)
+		status_row.add_child(_career_btn)
+		status_row.move_child(_career_btn, maxi(0, status_row.get_child_count() - 5))
+	if desk.has_signal("state_synced"):
+		desk.connect("state_synced", Callable(self, "_on_desk_synced"))
+	if desk.has_signal("player_feedback_event"):
+		desk.connect("player_feedback_event", Callable(self, "_on_desk_feedback"))
+	if desk.has_signal("battle_event_played"):
+		desk.connect("battle_event_played", Callable(self, "_on_desk_battle_event"))
+
+
+func _on_desk_synced(gs: GameState, _sel: int, _hl: int) -> void:
+	refresh_locale()
+	if gs != null and gs.day == 1 and gs.phase == GameState.Phase.SHOP_AND_ARRANGE and _run_recorded:
+		_run_impostors = 0
+		_run_false_rejects = 0
+		_run_tamed = false
+		_run_best_score = 0
+		_run_recorded = false
+
+
+func _on_desk_battle_event(ev: Dictionary) -> void:
+	if String(ev.get("type", "")) == "IMPOSTOR_TAMED":
+		_run_tamed = true
+
+
+func _on_desk_feedback(kind: String, _payload: Dictionary) -> void:
+	if kind == "reject_hit":
+		_run_impostors += 1
+	elif kind == "reject_miss":
+		_run_false_rejects += 1
+	elif kind == "battle_finished" and _bound_desk != null and _last_profile != null:
+		var gs_v: Variant = _bound_desk.get("state")
+		if not (gs_v is GameState):
+			return
+		var gs: GameState = gs_v as GameState
+		_run_best_score = maxi(_run_best_score, int(gs.last_battle_result.get("final_score", 0)))
+		if (gs.phase == GameState.Phase.VICTORY or gs.phase == GameState.Phase.GAME_OVER) and not _run_recorded:
+			_run_recorded = true
+			var counts: Dictionary = gs.get_active_synergies()
+			var dom_dept: String = ""
+			var dom_cnt: int = 0
+			for dept_k: String in MetaProfile.ARCHETYPES:
+				var c: int = int(counts.get(dept_k, 0))
+				if c > dom_cnt:
+					dom_cnt = c
+					dom_dept = dept_k
+			_last_profile.record_run_outcome({
+				"victory": gs.phase == GameState.Phase.VICTORY,
+				"reputation_end": gs.reputation,
+				"reputation_max": GameState.MAX_REPUTATION,
+				"budget_end": gs.budget,
+				"impostors_caught": _run_impostors,
+				"false_rejects": _run_false_rejects,
+				"tamed_impostor": _run_tamed,
+				"best_day_score": _run_best_score,
+				"endless_day_reached": gs.day if gs.day >= MetaProfile.ENDLESS_START_DAY else 0,
+				"dominant_dept": dom_dept
+			}, _last_catalog)
+			_last_profile.save_to_file(MetaProfile.DEFAULT_PROFILE_PATH)
 
 
 func refresh(profile: MetaProfile, ach_catalog: Array[Dictionary], force_enable_endless: bool = false) -> void:
