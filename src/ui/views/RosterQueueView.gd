@@ -7,6 +7,7 @@ signal fire_requested(slot_idx: int)
 
 var lbl_roster_header: Label = null
 var lbl_synergies: Label = null
+var synergy_badges_row: HBoxContainer = null
 var roster_slots_box: HBoxContainer = null
 var slot_panels: Array[RosterSlotCard] = []
 
@@ -30,15 +31,24 @@ func _ensure_built() -> void:
 	add_child(bot_vbox)
 
 	var bot_header_row: HBoxContainer = HBoxContainer.new()
-	bot_header_row.add_theme_constant_override("separation", 18)
+	bot_header_row.add_theme_constant_override("separation", 14)
 	bot_vbox.add_child(bot_header_row)
 
 	lbl_roster_header = UiStyleHelper.make_label(18, Color("#CBD5E1"))
-	lbl_synergies = UiStyleHelper.make_label(18, Color("#38BDF8"))
-	lbl_synergies.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl_synergies.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	lbl_roster_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_roster_header.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	bot_header_row.add_child(lbl_roster_header)
+
+	lbl_synergies = UiStyleHelper.make_label(18, Color("#38BDF8"))
+	lbl_synergies.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	lbl_synergies.visible = false
 	bot_header_row.add_child(lbl_synergies)
+
+	synergy_badges_row = HBoxContainer.new()
+	synergy_badges_row.name = "SynergyBadgesRow"
+	synergy_badges_row.add_theme_constant_override("separation", 8)
+	synergy_badges_row.alignment = BoxContainer.ALIGNMENT_END
+	bot_header_row.add_child(synergy_badges_row)
 
 	roster_slots_box = HBoxContainer.new()
 	roster_slots_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -81,6 +91,8 @@ func refresh(state: GameState, selected_slot_index: int, highlighted_slot: int) 
 	else:
 		lbl_synergies.text = tr("SYNERGY_HEADER") + " " + "  ".join(parts)
 
+	_rebuild_synergy_badges(counts)
+
 	for child: Node in roster_slots_box.get_children():
 		child.queue_free()
 	slot_panels.clear()
@@ -109,6 +121,7 @@ func refresh(state: GameState, selected_slot_index: int, highlighted_slot: int) 
 		slot_p.slot_index = i
 		slot_p.can_drag = (state.phase == GameState.Phase.SHOP_AND_ARRANGE) and (not u.is_empty())
 		slot_p.drag_preview_text = tr(String(u.get("name_key", ""))) if not u.is_empty() else ""
+		slot_p.tooltip_text = tr("TIP_SLOT_EMPTY_HINT") if u.is_empty() else SynergyTooltip.format_slot_tooltip(state, i)
 		slot_p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slot_p.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		slot_p.slot_clicked.connect(func(idx: int) -> void: slot_clicked.emit(idx))
@@ -172,6 +185,7 @@ func refresh(state: GameState, selected_slot_index: int, highlighted_slot: int) 
 
 			var sp_bot: Control = Control.new()
 			sp_bot.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			sp_bot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			sv.add_child(sp_bot)
 
 			if is_revealed:
@@ -186,6 +200,71 @@ func refresh(state: GameState, selected_slot_index: int, highlighted_slot: int) 
 					30
 				)
 				fire_btn.text = tr("BTN_FIRE_IMPOSTOR")
+				fire_btn.tooltip_text = tr("TIP_BTN_FIRE_HINT")
 				var slot_copy: int = i
 				fire_btn.pressed.connect(func() -> void: fire_requested.emit(slot_copy))
 				sv.add_child(fire_btn)
+
+
+func _rebuild_synergy_badges(counts: Dictionary) -> void:
+	for child: Node in synergy_badges_row.get_children():
+		synergy_badges_row.remove_child(child)
+		child.queue_free()
+
+	var hdr_lbl: Label = UiStyleHelper.make_label(16, Color("#94A3B8"))
+	hdr_lbl.text = tr("SYNERGY_HEADER")
+	synergy_badges_row.add_child(hdr_lbl)
+
+	for dept_id: String in SynergyTooltip.DEPT_ORDER:
+		var cnt: int = int(counts.get(dept_id, 0))
+		var max_t: int = 3 if dept_id == "PANTRY" else 4
+		var next_t: int = max_t if cnt >= 2 else 2
+		var accent: Color = AssetRegistry.get_dept_color(dept_id)
+
+		var badge_bg: Color = Color("#0F172A")
+		var badge_border: Color = accent.darkened(0.45)
+		var text_col: Color = Color("#94A3B8")
+		var border_w: int = 1
+		if cnt >= max_t:
+			badge_bg = accent.darkened(0.18)
+			badge_border = Color("#FACC15")
+			text_col = Color("#FFFFFF")
+			border_w = 2
+		elif cnt >= 2:
+			badge_bg = accent.darkened(0.32)
+			badge_border = accent.lightened(0.3)
+			text_col = Color("#FFFFFF")
+			border_w = 2
+		elif cnt == 1:
+			badge_bg = accent.darkened(0.68)
+			badge_border = accent
+			text_col = Color("#E2E8F0")
+
+		var badge: PanelContainer = UiStyleHelper.make_panel(badge_bg, badge_border, border_w, 4)
+		badge.name = "SynergyBadge_" + dept_id
+		badge.mouse_filter = Control.MOUSE_FILTER_STOP
+		badge.tooltip_text = SynergyTooltip.format_synergy_tooltip(dept_id, cnt)
+
+		var bh: HBoxContainer = HBoxContainer.new()
+		bh.add_theme_constant_override("separation", 5)
+		bh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.add_child(bh)
+
+		var d_tex: Texture2D = AssetRegistry.get_dept_icon(dept_id)
+		if d_tex != null:
+			var ic: TextureRect = TextureRect.new()
+			ic.texture = d_tex
+			ic.custom_minimum_size = Vector2(18, 18)
+			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ic.modulate = Color("#FFFFFF") if cnt >= 2 else accent.lightened(0.25)
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			bh.add_child(ic)
+
+		var mark: String = "★★" if cnt >= max_t else ("★" if cnt >= 2 else "")
+		var b_lbl: Label = UiStyleHelper.make_label(15, text_col)
+		b_lbl.text = "%s%s %d/%d" % [mark, tr("DEPT_" + dept_id), cnt, next_t]
+		b_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bh.add_child(b_lbl)
+
+		synergy_badges_row.add_child(badge)
