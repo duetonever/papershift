@@ -8,6 +8,7 @@ var lbl_shop_header: Label = null
 var shop_cards_box: HBoxContainer = null
 var card_controls: Array[PanelContainer] = []
 
+var _fx_overlay: Control = null
 var _built: bool = false
 
 
@@ -35,11 +36,37 @@ func _ensure_built() -> void:
 	shop_cards_box.add_theme_constant_override("separation", 16)
 	shop_vbox.add_child(shop_cards_box)
 
+	_fx_overlay = Control.new()
+	_fx_overlay.name = "ShopStampFxOverlay"
+	_fx_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_fx_overlay)
+
 
 func get_card_control(shop_idx: int) -> PanelContainer:
 	if shop_idx >= 0 and shop_idx < card_controls.size():
 		return card_controls[shop_idx]
 	return null
+
+
+func play_reject_stamp_fx(shop_idx: int, is_hit: bool) -> CardStampFx2D:
+	_ensure_built()
+	if not is_inside_tree() or _fx_overlay == null:
+		return null
+	var fx: CardStampFx2D = CardStampFx2D.new()
+	var card: PanelContainer = get_card_control(shop_idx)
+	if card != null and is_instance_valid(card) and card.size != Vector2.ZERO:
+		fx.position = card.global_position - _fx_overlay.global_position
+		fx.size = card.size
+	else:
+		var slot_count: int = maxi(1, card_controls.size() if not card_controls.is_empty() else 3)
+		var clamped_idx: int = clampi(shop_idx, 0, slot_count - 1)
+		var ov_size: Vector2 = _fx_overlay.size if _fx_overlay.size != Vector2.ZERO else Vector2(900.0, 360.0)
+		var col_w: float = ov_size.x / float(slot_count)
+		fx.position = Vector2(col_w * float(clamped_idx), 0.0)
+		fx.size = Vector2(col_w, ov_size.y)
+	_fx_overlay.add_child(fx)
+	fx.play_stamp_impact(is_hit)
+	return fx
 
 
 static func format_reject_reasons(raw_reasons: Array) -> String:

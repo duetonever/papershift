@@ -4,10 +4,15 @@ extends Node3D
 var _stamp_body: Node3D = null
 var _rest_pos: Vector3 = Vector3.ZERO
 var _built: bool = false
+var _slam_tween: Tween = null
 
 
 func _ready() -> void:
 	_ensure_built()
+
+
+func _exit_tree() -> void:
+	_kill_slam_tween()
 
 
 func _ensure_built() -> void:
@@ -65,6 +70,54 @@ func get_stamp_body() -> Node3D:
 func get_rest_position() -> Vector3:
 	_ensure_built()
 	return _rest_pos
+
+
+func play_stamp_slam(is_hit: bool) -> void:
+	_ensure_built()
+	if not is_inside_tree():
+		return
+	_kill_slam_tween()
+	_stamp_body.position = _rest_pos
+	_stamp_body.rotation_degrees = Vector3.ZERO
+	_stamp_body.scale = Vector3.ONE
+
+	var lift_pos: Vector3 = _rest_pos + Vector3(-0.55, 0.85, -0.15)
+	var lift_rot: Vector3 = Vector3(18.0, 0.0, 22.0) if is_hit else Vector3(-12.0, 0.0, 14.0)
+	var slam_pos: Vector3 = Vector3(-0.82, 0.01, -0.18)
+	var slam_scale: Vector3 = Vector3(1.14, 0.84, 1.14) if is_hit else Vector3(1.07, 0.91, 1.07)
+
+	_slam_tween = create_tween()
+	# Lift + tilt (0.06s)
+	_slam_tween.tween_property(_stamp_body, "position", lift_pos, 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_slam_tween.parallel().tween_property(_stamp_body, "rotation_degrees", lift_rot, 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# Slam down onto blotter (0.08s -> 0.14s total impact time per ART_BIBLE)
+	_slam_tween.tween_property(_stamp_body, "position", slam_pos, 0.08).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	_slam_tween.parallel().tween_property(_stamp_body, "rotation_degrees", Vector3.ZERO, 0.08).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	_slam_tween.parallel().tween_property(_stamp_body, "scale", slam_scale, 0.08).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	# Brief impact settle (0.05s)
+	_slam_tween.tween_property(_stamp_body, "scale", Vector3.ONE, 0.05).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# Rebound to ink pad rest (0.14s)
+	_slam_tween.tween_property(_stamp_body, "position", _rest_pos, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_slam_tween.parallel().tween_property(_stamp_body, "rotation_degrees", Vector3.ZERO, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_slam_tween.finished.connect(_on_slam_finished)
+
+
+func _kill_slam_tween() -> void:
+	if _slam_tween != null and is_instance_valid(_slam_tween):
+		_slam_tween.kill()
+	_slam_tween = null
+	if _stamp_body != null and is_instance_valid(_stamp_body):
+		_stamp_body.position = _rest_pos
+		_stamp_body.rotation_degrees = Vector3.ZERO
+		_stamp_body.scale = Vector3.ONE
+
+
+func _on_slam_finished() -> void:
+	_slam_tween = null
+	if _stamp_body != null:
+		_stamp_body.position = _rest_pos
+		_stamp_body.rotation_degrees = Vector3.ZERO
+		_stamp_body.scale = Vector3.ONE
 
 
 func _append_colored(st: SurfaceTool, src_mesh: Mesh, xform: Transform3D, col: Color) -> void:
