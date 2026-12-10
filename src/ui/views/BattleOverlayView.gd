@@ -38,10 +38,15 @@ var tut_step3_lbl: Label = null
 var btn_tut_close: Button = null
 
 var _built: bool = false
+var _score_pop_tween: Tween = null
 
 
 func _ready() -> void:
 	_ensure_built()
+
+
+func _exit_tree() -> void:
+	_kill_score_pop_tween()
 
 
 func _process(delta: float) -> void:
@@ -57,7 +62,7 @@ func _ensure_built() -> void:
 	if _built:
 		return
 	_built = true
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	overlay_panel = UiStyleHelper.make_panel(Color("#0B1120"), Color("#F59E0B"), 3, 14)
@@ -174,6 +179,7 @@ func cancel_playback() -> void:
 	playback_active = false
 	playback_events.clear()
 	playback_index = 0
+	_kill_score_pop_tween()
 
 
 func toggle_speed() -> void:
@@ -189,6 +195,7 @@ func skip_playback() -> void:
 		overlay_log.append_text(format_event_line(playback_events[playback_index]) + "\n")
 		playback_index += 1
 	playback_active = false
+	_kill_score_pop_tween()
 	playback_finished.emit()
 
 
@@ -205,10 +212,50 @@ func _advance_step() -> void:
 		"cur": playback_current_score,
 		"target": playback_target_score
 	})
+	play_score_pop(ev)
 	playback_step.emit(ev, playback_current_score)
 	if playback_index >= playback_events.size():
 		playback_active = false
 		playback_finished.emit()
+
+
+func play_score_pop(ev: Dictionary = {}) -> void:
+	_ensure_built()
+	if not is_inside_tree() or overlay_score_lbl == null:
+		return
+	_kill_score_pop_tween()
+	var ev_type: String = String(ev.get("type", ""))
+	var flash_col: Color = Color("#86EFAC")
+	if ev_type.begins_with("IMPOSTOR_S") or ev_type == "IMPOSTOR_DEFECT" or ev_type == "CRISIS_HIT" or ev_type == "CRISIS_MEDIA":
+		flash_col = Color("#F87171")
+	elif ev_type == "IMPOSTOR_TAMED" or ev_type == "AUDIT_MULT" or ev_type == "PANTRY_OVERDRIVE" or ev_type == "BOSS_SHIELD_BLOCK":
+		flash_col = Color("#FACC15")
+
+	overlay_score_lbl.pivot_offset = Vector2(0.0, overlay_score_lbl.size.y * 0.5)
+	overlay_score_lbl.scale = Vector2.ONE
+	overlay_score_lbl.modulate = Color.WHITE
+	_score_pop_tween = overlay_score_lbl.create_tween()
+	_score_pop_tween.tween_property(overlay_score_lbl, "scale", Vector2(1.12, 1.12), 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_score_pop_tween.parallel().tween_property(overlay_score_lbl, "modulate", flash_col, 0.07)
+	_score_pop_tween.tween_property(overlay_score_lbl, "scale", Vector2.ONE, 0.13).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_score_pop_tween.parallel().tween_property(overlay_score_lbl, "modulate", Color.WHITE, 0.13)
+	_score_pop_tween.finished.connect(_on_score_pop_finished)
+
+
+func _kill_score_pop_tween() -> void:
+	if _score_pop_tween != null and is_instance_valid(_score_pop_tween):
+		_score_pop_tween.kill()
+	_score_pop_tween = null
+	if overlay_score_lbl != null and is_instance_valid(overlay_score_lbl):
+		overlay_score_lbl.scale = Vector2.ONE
+		overlay_score_lbl.modulate = Color.WHITE
+
+
+func _on_score_pop_finished() -> void:
+	_score_pop_tween = null
+	if overlay_score_lbl != null and is_instance_valid(overlay_score_lbl):
+		overlay_score_lbl.scale = Vector2.ONE
+		overlay_score_lbl.modulate = Color.WHITE
 
 
 func set_tutorial_visible(is_visible: bool) -> void:

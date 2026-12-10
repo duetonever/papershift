@@ -8,6 +8,7 @@ var is_clue_highlighted: bool = false
 var label_text: String = ""
 
 var _lbl: Label = null
+var _pulse_tween: Tween = null
 
 
 func _init() -> void:
@@ -24,6 +25,12 @@ func _ready() -> void:
 	_lbl.add_theme_font_size_override("font_size", 14)
 	add_child(_lbl)
 	_apply_visuals()
+	if is_clue_highlighted:
+		play_pulse()
+
+
+func _exit_tree() -> void:
+	_kill_pulse_tween()
 
 
 func configure(
@@ -42,12 +49,36 @@ func configure(
 
 
 func _apply_visuals() -> void:
-	pivot_offset = custom_minimum_size * 0.5
+	pivot_offset = (size if size != Vector2.ZERO else custom_minimum_size) * 0.5
 	rotation = PI if is_upside_down else 0.0
 	if _lbl != null:
 		_lbl.text = label_text
 		_lbl.add_theme_color_override("font_color", _resolve_color())
 	queue_redraw()
+
+
+func play_pulse() -> void:
+	if not is_inside_tree():
+		return
+	_kill_pulse_tween()
+	pivot_offset = (size if size != Vector2.ZERO else custom_minimum_size) * 0.5
+	scale = Vector2.ONE
+	_pulse_tween = create_tween()
+	_pulse_tween.tween_property(self, "scale", Vector2(1.16, 1.16), 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_pulse_tween.tween_property(self, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_pulse_tween.finished.connect(_on_pulse_finished)
+
+
+func _kill_pulse_tween() -> void:
+	if _pulse_tween != null and is_instance_valid(_pulse_tween):
+		_pulse_tween.kill()
+	_pulse_tween = null
+	scale = Vector2.ONE
+
+
+func _on_pulse_finished() -> void:
+	_pulse_tween = null
+	scale = Vector2.ONE
 
 
 func _resolve_color() -> Color:
