@@ -200,3 +200,5 @@ TUT_START_BTN,明白，立刻开始值班 ▶,Got it — Start Shift! ▶,了解
 SUMMARY_SCORE,最终业绩：{score} / 目标业绩线：{target},Final Output: {score} / Target: {target},最終業績：{score} / 目標ライン：{target}
 END_VICTORY,恭喜通关！你成功扛过了全部 8 天值班危机与总部终极审计！,VICTORY! You survived all 8 days & the HQ Final Audit!,クリア！全8日間の危機と本部最終監査を乗り越えました！
 END_GAMEOVER,声望归零，你被异常事务局撤职了。,GAME OVER. Reputation hit 0.,ゲームオーバー。評判が0になりました。
+STAGE3D_TOGGLE_ON,3D棋盘:开,3D Desk:ON,3D盤:ON
+STAGE3D_TOGGLE_OFF,3D棋盘:关,3D Desk:OFF,3D盤:OFF
