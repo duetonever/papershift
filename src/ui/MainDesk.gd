@@ -22,6 +22,7 @@ var shop_window_view: ShopWindowView = null
 var crisis_panel_view: CrisisPanelView = null
 var roster_queue_view: RosterQueueView = null
 var battle_overlay_view: BattleOverlayView = null
+var desk_stage_3d: DeskStage3D = null
 
 func _ready() -> void:
 	initialize_desk()
@@ -65,6 +66,9 @@ func _build_layout() -> void:
 	battle_overlay_view.playback_finished.connect(_on_playback_finished)
 	battle_overlay_view.overlay_action_requested.connect(_on_overlay_action_pressed)
 	battle_overlay_view.tutorial_toggled.connect(func(_vis: bool) -> void: _play_sfx("hire"))
+	desk_stage_3d = get_node_or_null("DeskStage3D") as DeskStage3D
+	if desk_stage_3d != null:
+		desk_stage_3d.bind_to_desk(self)
 
 func _play_sfx(sfx_key: String) -> void:
 	if sfx_key != "" and sfx != null:
@@ -103,26 +107,22 @@ func _on_hire_pressed(shop_idx: int) -> void:
 		_set_feedback(tr(String(res.get("msg_key", ""))), Color("#F87171"), "stamp_miss")
 	selected_slot_index = -1
 	_refresh_all()
-
 func _on_reject_pressed(shop_idx: int) -> void:
 	var res: Dictionary = state.reject_candidate(shop_idx)
 	if not bool(res.get("ok", false)):
 		_set_feedback(tr(String(res.get("msg_key", ""))), Color("#F87171"), "stamp_miss")
 	elif bool(res.get("caught_impostor", false)):
-		var reason_txt: String = ShopWindowView.format_reject_reasons(res.get("reasons", []) as Array)
-		_set_feedback(tr("MSG_REJECT_HIT").format({"reasons": reason_txt}), Color("#FACC15"), "stamp_hit")
+		_set_feedback(tr("MSG_REJECT_HIT").format({"reasons": ShopWindowView.format_reject_reasons(res.get("reasons", []) as Array)}), Color("#FACC15"), "stamp_hit")
 		player_feedback_event.emit("reject_hit", {"shop_idx": shop_idx})
 	else:
 		_set_feedback(tr("MSG_REJECT_MISS"), Color("#EF4444"), "stamp_miss")
 		player_feedback_event.emit("reject_miss", {"shop_idx": shop_idx})
 	_refresh_all()
-
 func _on_reroll_pressed() -> void:
 	var res: Dictionary = state.reroll_shop()
 	var ok: bool = bool(res.get("ok", false))
 	_set_feedback("" if ok else tr(String(res.get("msg_key", ""))), feedback_color if ok else Color("#F87171"), "swap" if ok else "stamp_miss")
 	_refresh_all()
-
 func _on_fire_pressed(slot_idx: int) -> void:
 	var res: Dictionary = state.fire_unit(slot_idx)
 	if bool(res.get("ok", false)):

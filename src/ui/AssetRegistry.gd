@@ -5,6 +5,24 @@ const UI_DIR: String = "res://assets/third_party/kenney-ui-pack/"
 const ICON_DIR: String = "res://assets/third_party/kenney-board-game-icons/"
 const SFX_UI_DIR: String = "res://assets/third_party/kenney-interface-sounds/"
 const SFX_IMP_DIR: String = "res://assets/third_party/kenney-impact-sounds/"
+const KAYKIT_BOARD_DIR: String = "res://assets/third_party/kaykit-board-game-bits/"
+const KAYKIT_FURN_DIR: String = "res://assets/third_party/kaykit-furniture-bits/"
+
+const DEPT_COLORS: Dictionary = {
+	"AUDIT": Color("#2563EB"),
+	"COMPLY": Color("#C53030"),
+	"SEC": Color("#16A34A"),
+	"PANTRY": Color("#D97706"),
+	"ARCHIVE": Color("#7C3AED")
+}
+
+const MODEL_3D_PATHS: Dictionary = {
+	"pawn": KAYKIT_BOARD_DIR + "pawn.glb",
+	"tray": KAYKIT_BOARD_DIR + "tile_square.glb",
+	"shield": KAYKIT_BOARD_DIR + "shield_token.glb",
+	"mug": KAYKIT_FURN_DIR + "mug.glb",
+	"lamp": KAYKIT_FURN_DIR + "desk_lamp.glb"
+}
 
 const DEPT_ICON_FILES: Dictionary = {
 	"AUDIT": "dept_audit.png",
@@ -45,6 +63,27 @@ const SFX_PATHS: Dictionary = {
 
 static var _tex_cache: Dictionary = {}
 static var _sfx_cache: Dictionary = {}
+static var _scene3d_cache: Dictionary = {}
+
+
+static func get_dept_color(dept: String) -> Color:
+	if DEPT_COLORS.has(dept):
+		return DEPT_COLORS[dept] as Color
+	return Color("#475569")
+
+
+static func get_3d_model_scene(key: String) -> PackedScene:
+	if not MODEL_3D_PATHS.has(key):
+		return null
+	var path: String = String(MODEL_3D_PATHS[key])
+	if _scene3d_cache.has(path):
+		return _scene3d_cache[path] as PackedScene
+	if ResourceLoader.exists(path):
+		var res: Resource = ResourceLoader.load(path)
+		if res is PackedScene:
+			_scene3d_cache[path] = res
+			return res as PackedScene
+	return null
 
 
 static func get_dept_icon(dept: String) -> Texture2D:

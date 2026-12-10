@@ -17,6 +17,7 @@ func _initialize() -> void:
 	_test_asset_vault_integration()
 	_test_main_scene_loads()
 	_test_modular_2d_views()
+	_test_3d_desk_stage(data)
 
 	print("=== Summary: %d passed, %d failed ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -428,6 +429,87 @@ func _test_modular_2d_views() -> void:
 	root.remove_child(desk)
 	desk.free()
 	print("[PASS] Modular 2D Views (M3-01: 5 views, MainDesk=%d lines, broadcast signals & full interaction flow)" % line_count)
+
+
+func _test_3d_desk_stage(data: DataLoader) -> void:
+	var packed: PackedScene = load("res://src/ui/MainDesk.tscn") as PackedScene
+	var desk: MainDesk = packed.instantiate() as MainDesk
+	root.add_child(desk)
+	desk.initialize_desk()
+	desk.state.start_new_run(desk.data, 2026, 8)
+	desk._refresh_all()
+
+	_assert_true(desk.desk_stage_3d is DeskStage3D, "MainDesk.tscn mounts DeskStage3D cleanly")
+	var stage: DeskStage3D = desk.desk_stage_3d
+	stage.set_3d_enabled(true, false)
+
+	# 1. Verify WebGL2 post-FX killers disabled, camera pitch/FOV in ART_BIBLE spec, zero 3D colliders
+	var env: Environment = stage.world_env.environment
+	_assert_true(env != null and not env.ssao_enabled and not env.ssil_enabled and not env.glow_enabled and not env.sdfgi_enabled and not env.volumetric_fog_enabled,
+		"DeskStage3D WorldEnvironment disables all WebGL2 post-FX killers")
+	var pitch_deg: float = absf(stage.camera.rotation_degrees.x)
+	_assert_true(is_equal_approx(stage.camera.fov, 32.0) and pitch_deg >= 35.0 and pitch_deg <= 42.0,
+		"DeskStage3D camera matches ART_BIBLE spec (fov=%.1f, pitch=%.2f deg)" % [stage.camera.fov, pitch_deg])
+	var collider_count: int = _count_collision_objects_3d(stage)
+	_assert_true(collider_count == 0, "DeskStage3D has zero 3D CollisionObject3D nodes competing with 2D input (got %d)" % collider_count)
+
+	# 2. Verify WORST-CASE 5-unit board (ALL gold + coffee + revealed + shields + Day 8 Boss) stays under GPU budget
+	var budget_before: int = desk.state.budget
+	var rep_before: int = desk.state.reputation
+	for s_i: int in range(GameState.SLOT_COUNT):
+		var u_snap: Dictionary = _make_board_unit(data.unit_list[s_i * 5], true)
+		u_snap["is_gold_bait"] = true
+		u_snap["coffee_bonus"] = 3
+		u_snap["revealed_impostor"] = true
+		desk.state.slots[s_i] = u_snap
+		stage.get_slot_tray(s_i).set_shield_visible(true)
+	desk.state.current_encounter = data.get_encounter_for_day(8)
+	desk._refresh_all()
+	_assert_true(desk.state.budget == budget_before and desk.state.reputation == rep_before,
+		"DeskStage3D never mutates GameState budget or reputation")
+
+	var occupied_pawns: int = 0
+	for s_i: int in range(GameState.SLOT_COUNT):
+		if stage.get_slot_tray(s_i).get_pawn().is_occupied():
+			occupied_pawns += 1
+	_assert_true(occupied_pawns == 5, "All 5 SlotTray3D pawns mirror GameState.slots (got %d)" % occupied_pawns)
+	_assert_true(stage.boss_shields.size() == 2 and stage.boss_shields[0].visible and stage.boss_shields[1].visible,
+		"Day 8 Boss displays 2 golden 3D rule shields")
+
+	# 3. Verify REAL worst-case triangle & draw-call budgets (> 0 and strictly within ART_BIBLE caps)
+	var tris: int = stage.get_total_estimated_triangles()
+	var draws: int = stage.get_estimated_draw_calls()
+	_assert_true(tris > 0 and tris < DeskStage3D.TRIANGLE_BUDGET_MAX,
+		"Worst-case 3D stage triangles in (0, 15000) (got %d)" % tris)
+	_assert_true(draws > 0 and draws < DeskStage3D.DRAW_CALL_BUDGET_MAX,
+		"Worst-case 3D stage draw calls in (0, 40) (got %d)" % draws)
+
+	# 4. Verify 3D Desk ON/OFF fallback toggle + live BtnToggle3D trilingual text updates
+	var t_btn: Button = stage.get_toggle_button()
+	_assert_true(t_btn != null, "BtnToggle3D mounted into TopBarView status row")
+	stage.set_3d_enabled(false, false)
+	_assert_true(not stage.visible and desk.bg_rect.visible, "3D Desk OFF hides 3D stage and restores 2D bg_rect")
+	_assert_true(t_btn != null and t_btn.text == TranslationServer.translate("STAGE3D_TOGGLE_OFF"),
+		"BtnToggle3D reflects STAGE3D_TOGGLE_OFF text")
+	stage.set_3d_enabled(true, false)
+	_assert_true(stage.visible and not desk.bg_rect.visible, "3D Desk ON shows 3D stage and hides solid 2D bg_rect")
+	for loc: String in ["zh_CN", "en", "ja"]:
+		desk.top_bar_view.language_selected.emit(loc)
+		var expected_on: String = TranslationServer.translate("STAGE3D_TOGGLE_ON")
+		_assert_true(expected_on != "STAGE3D_TOGGLE_ON" and t_btn != null and t_btn.text == expected_on,
+			"BtnToggle3D updates live via language_selected in %s (got '%s')" % [loc, t_btn.text if t_btn != null else ""])
+	desk.top_bar_view.language_selected.emit("zh_CN")
+
+	root.remove_child(desk)
+	desk.free()
+	print("[PASS] 2.5D Read-Only 3D Desk Stage (M3-01B: worst-case %d tris / <15k, %d draws / <40, pitch=%.1f deg)" % [tris, draws, pitch_deg])
+
+
+func _count_collision_objects_3d(node: Node) -> int:
+	var cnt: int = 1 if (node is CollisionObject3D) else 0
+	for ch: Node in node.get_children():
+		cnt += _count_collision_objects_3d(ch)
+	return cnt
 
 
 func _make_board_unit(u_def: Dictionary, is_imp: bool) -> Dictionary:
