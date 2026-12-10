@@ -14,6 +14,7 @@ func _initialize() -> void:
 	_test_pantry_permanent_coffee_and_archive_synergy(data)
 	_test_tame_impostor_and_day8_boss(data)
 	_test_economy_cap_and_save_schema(data)
+	_test_asset_vault_integration()
 	_test_main_scene_loads()
 
 	print("=== Summary: %d passed, %d failed ===" % [_passed, _failed])
@@ -322,6 +323,18 @@ func _test_economy_cap_and_save_schema(data: DataLoader) -> void:
 	_assert_true(gs_boss.phase == GameState.Phase.SHOP_AND_ARRANGE and gs_boss.day == 8,
 		"Advancing after Day 8 Boss loss retries Day 8 instead of granting false Victory")
 	print("[PASS] Economy Cap, Save Schema v1 & Day-8 Boss Retry Regression checks")
+
+
+func _test_asset_vault_integration() -> void:
+	for dept: String in ["AUDIT", "COMPLY", "SEC", "PANTRY", "ARCHIVE"]:
+		_assert_true(AssetRegistry.get_dept_icon(dept) != null, "AssetRegistry loaded dept icon: " + dept)
+	for hk: String in ["day", "budget", "rep", "stamp", "impostor", "crisis", "boss_shield", "reroll"]:
+		_assert_true(AssetRegistry.get_hud_icon(hk) != null, "AssetRegistry loaded HUD icon: " + hk)
+	for bk: String in ["green", "red", "blue", "yellow", "grey"]:
+		_assert_true(AssetRegistry.get_button_texture(bk) != null, "AssetRegistry loaded UI button texture: " + bk)
+	for sk: String in ["hire", "stamp_hit", "stamp_miss", "swap", "tick", "betrayal", "victory"]:
+		_assert_true(AssetRegistry.get_sfx_stream(sk) != null, "AssetRegistry loaded OGG SFX: " + sk)
+	print("[PASS] AssetVault CC0 Kenney UI/Icons/OGG Audio Integration (25 assets loaded)")
 
 
 func _test_main_scene_loads() -> void:

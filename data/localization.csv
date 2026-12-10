@@ -122,7 +122,7 @@ SYNERGY_AUDIT_DESC,结余预算提升全体业绩倍率,Surplus budget boosts to
 SYNERGY_COMPLY_DESC,开局邻格护盾；4法务将相邻内鬼背刺转为2倍业绩,Opening adjacent shields; 4-Comply turns impostor betrayal into 2x score,開始時隣接シールド；法務4で隣接偽者の裏切りを2倍業績に変換
 SYNERGY_SEC_DESC,左侧行动后安保追加触发（链深上限3）,Follow-up trigger when left ally acts (Max chain 3),左の味方行動後に追撃発動（連鎖上限3）
 SYNERGY_PANTRY_DESC,不直接输出，给右侧工位叠加永久浓咖啡数值,No direct output; stacks permanent Coffee power onto right slot,直接出力せず右枠に永久珈琲バフを付与
-SYNERGY_ARCHIVE_DESC,交接文档让右格继承并再动；2人自动标红破绽，4人+1印章,Handoff triggers right ally; 2: auto-red clue, 4: +1 reject stamp,引継ぎ再行動；2人で偽造自動赤表示、4人で却下印+1
+SYNERGY_ARCHIVE_DESC,交接文档让右格继承并再动；2人自动标红破绽，4人+1印章,"Handoff triggers right ally; 2: auto-red clue, 4: +1 reject stamp",引継ぎ再行動；2人で偽造自動赤表示、4人で却下印+1
 RULE_AUDIT_BLUE_CIRCLE,财务部统一使用蓝色圆章,Audit must use Blue Circle stamp,財務部は青丸印を使用すること
 RULE_COMPLY_RED_CIRCLE,法务部统一使用红色圆章,Comply must use Red Circle stamp,法務部は赤丸印を使用すること
 RULE_SEC_GREEN_CIRCLE,安保部统一使用绿色圆章,Security must use Green Circle stamp,保安部は緑丸印を使用すること
@@ -179,7 +179,7 @@ EVT_PANTRY_COFFEE,[☕茶水间] {slot}号位 {name} 给 {target_slot}号位叠�
 EVT_PANTRY_TEAM,[☕茶水间] {slot}号位 {name} 为全队提神 +{val} 临时战力！,[☕Pantry] Slot {slot} {name} boosts team +{val} temp power!,[☕給湯室] {slot}番枠 {name} が全員に一時戦力 +{val}！
 EVT_PANTRY_OVERDRIVE,[☕咖啡因过载!] {slot}号位 {name} 亢奋再动 +{val} 业绩！,[☕Caffeine Overdrive!] Slot {slot} {name} acts again +{val} pts!,[☕カフェイン過負荷!] {slot}番枠 {name} が再行動 +{val} 点！
 EVT_ARCHIVE_HANDOFF,[📁交接文档 x{depth}] {slot}号位交接 +{val} 战力给 {target_slot}号位并触发再动！,[📁Handoff x{depth}] Slot {slot} passes +{val} power to Slot {target_slot} & triggers act!,[📁引継ぎ x{depth}] {slot}番枠が {target_slot}番枠へ +{val} 渡して再行動！
-EVT_BOSS_SHIELD_BLOCK,[总部规则护盾] 减半了 {slot}号位 {name} 的产出（计 +{reduced} 点，剩余护盾 {val} 层）！,[HQ Rule Shield] Halved Slot {slot} {name} (+{reduced} pts, {val} shields left)!,[本部ルール盾] {slot}番枠 {name} の出力を半減（+{reduced}点・残盾 {val} 層）！
+EVT_BOSS_SHIELD_BLOCK,[总部规则护盾] 减半了 {slot}号位 {name} 的产出（计 +{reduced} 点，剩余护盾 {val} 层）！,"[HQ Rule Shield] Halved Slot {slot} {name} (+{reduced} pts, {val} shields left)!",[本部ルール盾] {slot}番枠 {name} の出力を半減（+{reduced}点・残盾 {val} 層）！
 EVT_IMPOSTOR_TAMED,[4法务驯化!] {slot}号位内鬼 {name} 强行转化 +{val} 业绩！,[4-Comply Tamed!] Slot {slot} {name} forced to yield +{val} pts!,[法務4調教!] {slot}番枠偽者 {name} を強制変換 +{val} 点！
 EVT_IMPOSTOR_STEAL,[内鬼反水!] {slot}号位 {name} 偷走 ${val} 预算并暴露！,[Impostor Betrayal!] Slot {slot} {name} steals ${val} and is exposed!,[偽者裏切り!] {slot}番枠 {name} が ${val} を盗み正体露見！
 EVT_IMPOSTOR_SABOTAGE,[内鬼反水!] {slot}号位 {name} 破坏邻格 -{val} 业绩并暴露！,[Impostor Betrayal!] Slot {slot} {name} sabotages adjacent -{val} pts!,[偽者裏切り!] {slot}番枠 {name} が隣接妨害 -{val} 点！
@@ -188,14 +188,14 @@ EVT_CRISIS_BLOCKED,[护盾抵挡] {slot}号位免疫了危机打击！,[Shielded
 EVT_CRISIS_HIT,[危机干扰] 扣减 {val} 点！,[Crisis Hit] Lost {val}!,[危機妨害] -{val}！
 EVT_CRISIS_MEDIA,[记者暗访曝光!] 未暴露内鬼导致声望 -{val}！,[Journalist Expose!] Unrevealed impostor costs -{val} Rep!,[記者暴露!] 未発覚偽者により評判 -{val}！
 EVT_AUDIT_MULT,[财务部倍率] 结余预算触发 x{mult} 倍率 -> 最终业绩 {score},[Audit Mult] Surplus budget x{mult} -> Final Score {score},[財務倍率] 余剰予算 x{mult} → 最終業績 {score}
-EVT_CIRCUIT_BREAKER,[熔断保护] 达到步数上限 120，已强制终止队列,[Circuit Breaker] Reached 120-step cap, halted safely,[安全遮断] 上限120ステップ到達により強制終了
+EVT_CIRCUIT_BREAKER,[熔断保护] 达到步数上限 120，已强制终止队列,"[Circuit Breaker] Reached 120-step cap, halted safely",[安全遮断] 上限120ステップ到達により強制終了
 SUMMARY_PASS,今日考核通过！拨款 +$6,Shift Passed! Stipend +$6,本日の審査合格！支給 +$6
 SUMMARY_FAIL,业绩未达标！声望 -1（紧急补贴 +$4）,Target Missed! Rep -1 (Emergency +$4),目標未達！評判 -1（緊急補助 +$4）
 SUMMARY_RETRY_BOSS,终极审计未通过！声望 -1（补贴 +$4，可重整阵容再战第 8 天）,Final Audit Failed! Rep -1 (+$4 to retool & retry Day 8),最終監査不合格！評判 -1（+$4で再編し第8日へ再挑戦）
 TUT_TITLE,10 秒上手《纸上值班：伪员审查》,10-Second Quick Guide,10秒でわかる遊び方ガイド
-TUT_STEP_1,1. 扫 4 项抓伪员：核对【公章颜色/形状/倒置】【有效期】【机构名】与顶部【今日政令】。发现破绽点红钮「驳回抓鬼」赚 +$2（每回合限 2 枚印章，误报真员工扣 1 声望）！,1. Spot Fakes (4 Fields): Check Stamp (color/shape/upside-down), Expiry, Agency Name & Top Directives. Reject fakes for +$2 (max 2 stamps/day; false accuse = -1 Rep)!,1. 4項目で偽者発見：公印・有効期限・機関名・上部通達を確認。偽者を却下で +$2（1日2回まで・誤却下は評判-1）！
-TUT_STEP_2,2. 5 槽排班凑羁绊：拖拽或点击底部 5 个工位调换顺序（从左到右触发）。凑齐 2/4 财务(结余倍率)、法务(护盾/4法务驯化内鬼变2倍业绩!)、安保(连击)、茶水间(永久浓咖啡)、档案室(交接+自动标红)。,2. Arrange 5-Slot Queue: Drag or click slots to reorder (triggers Left → Right). Build Synergies: Audit (budget mult), Comply (shields & 4-Comply tames impostors into 2x score!), Sec (chains), Pantry (perm Coffee), Archive (handoff + auto-red clues).,2. 5枠隊列＆シナジー：ドラッグ/クリックで入替（左→右発動）。財務(倍率)・法務(盾＆4人で偽者調教2倍!)・保安(連鎖)・給湯室(永久珈琲)・資料室(引継ぎ＋自動警告)を組もう。
-TUT_STEP_3,3. 扛过 8 天危机：看右侧【今日危机预告】针对排班，点击「下班铃响·开始结算」达标过关；若误招内鬼可在战后免费($0)开除，或留给 4 法务强行压榨！,3. Survive 8 Days: Read the Crisis Preview on the right, then hit End Shift. Exposed impostors can be fired for $0 after battle—or tamed by 4 Comply!,3. 8日間の危機を突破：右の危機予告に合わせて決算開始！発覚した偽者は戦後に無料($0)解雇するか、法務4で強制労働させよう！
+TUT_STEP_1,1. 扫 4 项抓伪员：核对【公章颜色/形状/倒置】【有效期】【机构名】与顶部【今日政令】。发现破绽点红钮「驳回抓鬼」赚 +$2（每回合限 2 枚印章，误报真员工扣 1 声望）！,"1. Spot Fakes (4 Fields): Check Stamp (color/shape/upside-down), Expiry, Agency Name & Top Directives. Reject fakes for +$2 (max 2 stamps/day; false accuse = -1 Rep)!",1. 4項目で偽者発見：公印・有効期限・機関名・上部通達を確認。偽者を却下で +$2（1日2回まで・誤却下は評判-1）！
+TUT_STEP_2,2. 5 槽排班凑羁绊：拖拽或点击底部 5 个工位调换顺序（从左到右触发）。凑齐 2/4 财务(结余倍率)、法务(护盾/4法务驯化内鬼变2倍业绩!)、安保(连击)、茶水间(永久浓咖啡)、档案室(交接+自动标红)。,"2. Arrange 5-Slot Queue: Drag or click slots to reorder (triggers Left → Right). Build Synergies: Audit (budget mult), Comply (shields & 4-Comply tames impostors into 2x score!), Sec (chains), Pantry (perm Coffee), Archive (handoff + auto-red clues).",2. 5枠隊列＆シナジー：ドラッグ/クリックで入替（左→右発動）。財務(倍率)・法務(盾＆4人で偽者調教2倍!)・保安(連鎖)・給湯室(永久珈琲)・資料室(引継ぎ＋自動警告)を組もう。
+TUT_STEP_3,3. 扛过 8 天危机：看右侧【今日危机预告】针对排班，点击「下班铃响·开始结算」达标过关；若误招内鬼可在战后免费($0)开除，或留给 4 法务强行压榨！,"3. Survive 8 Days: Read the Crisis Preview on the right, then hit End Shift. Exposed impostors can be fired for $0 after battle—or tamed by 4 Comply!",3. 8日間の危機を突破：右の危機予告に合わせて決算開始！発覚した偽者は戦後に無料($0)解雇するか、法務4で強制労働させよう！
 TUT_START_BTN,明白，立刻开始值班 ▶,Got it — Start Shift! ▶,了解、シフト開始！ ▶
 SUMMARY_SCORE,最终业绩：{score} / 目标业绩线：{target},Final Output: {score} / Target: {target},最終業績：{score} / 目標ライン：{target}
 END_VICTORY,恭喜通关！你成功扛过了全部 8 天值班危机与总部终极审计！,VICTORY! You survived all 8 days & the HQ Final Audit!,クリア！全8日間の危機と本部最終監査を乗り越えました！

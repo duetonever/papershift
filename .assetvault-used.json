@@ -1,0 +1,61 @@
+{
+  "updated_at": "2026-12-10T06:58:28.658Z",
+  "assets": [
+    {
+      "id": "5cb0f846-cb69-48ca-92c5-06346179d806",
+      "title": "Kenney UI Pack",
+      "author": "Kenney",
+      "category": "ui",
+      "license": "CC0",
+      "attribution": "",
+      "ai_status": "no",
+      "source_url": "https://kenney.nl/assets/ui-pack",
+      "tech_spec": "PNG UI elements · buttons/panels/sliders (~430 assets)",
+      "target": "godot",
+      "project_path": "assets/third_party/kenney-ui-pack",
+      "added_at": "2026-12-10T06:58:25.053Z"
+    },
+    {
+      "id": "15606f74-738b-4b2a-9f0b-752659d2790a",
+      "title": "Kenney Board Game Icons",
+      "author": "Kenney",
+      "category": "ui",
+      "license": "CC0",
+      "attribution": "",
+      "ai_status": "no",
+      "source_url": "https://kenney.nl/assets/board-game-icons",
+      "tech_spec": "PNG board/card UI icons (~250 assets)",
+      "target": "godot",
+      "project_path": "assets/third_party/kenney-board-game-icons",
+      "added_at": "2026-12-10T06:58:26.155Z"
+    },
+    {
+      "id": "02710ff6-c0c8-4e3a-b121-d989dc57b431",
+      "title": "Kenney Interface Sounds",
+      "author": "Kenney",
+      "category": "audio",
+      "license": "CC0",
+      "attribution": "",
+      "ai_status": "no",
+      "source_url": "https://kenney.nl/assets/interface-sounds",
+      "tech_spec": "OGG/WAV UI/interface one-shots · CC0",
+      "target": "godot",
+      "project_path": "assets/third_party/kenney-interface-sounds",
+      "added_at": "2026-12-10T06:58:27.322Z"
+    },
+    {
+      "id": "37dbdd6e-45a0-430b-8ad3-61350ade9b5f",
+      "title": "Kenney Impact Sounds",
+      "author": "Kenney",
+      "category": "audio",
+      "license": "CC0",
+      "attribution": "",
+      "ai_status": "no",
+      "source_url": "https://kenney.nl/assets/impact-sounds",
+      "tech_spec": "OGG/WAV short one-shots · not seamless loops (~130 assets)",
+      "target": "godot",
+      "project_path": "assets/third_party/kenney-impact-sounds",
+      "added_at": "2026-12-10T06:58:28.655Z"
+    }
+  ]
+}

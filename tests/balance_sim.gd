@@ -1,6 +1,8 @@
 extends SceneTree
 
 const RUNS_PER_ARCHETYPE: int = 200
+const MIN_CLEAR_RATE_PCT: float = 35.0
+const MAX_CLEAR_RATE_PCT: float = 70.0
 const ARCHETYPES: Array[String] = [
 	"AUDIT",
 	"COMPLY_TAME",
@@ -23,20 +25,38 @@ func _initialize() -> void:
 	])
 	print("")
 
+	var assert_balance: bool = OS.get_cmdline_user_args().has("--assert-balance")
 	var grand_wins: int = 0
 	var grand_runs: int = 0
+	var balance_failures: Array[String] = []
 
 	for arch: String in ARCHETYPES:
 		var stats: Dictionary = _simulate_archetype(arch, data, RUNS_PER_ARCHETYPE)
 		grand_wins += int(stats["wins"])
 		grand_runs += RUNS_PER_ARCHETYPE
 		_print_archetype_report(arch, stats, data)
+		var wr: float = 100.0 * float(int(stats["wins"])) / float(int(stats["runs"]))
+		if wr < MIN_CLEAR_RATE_PCT or wr > MAX_CLEAR_RATE_PCT:
+			balance_failures.append("%s clear rate %.1f%% outside [%.0f%%, %.0f%%]" % [
+				arch, wr, MIN_CLEAR_RATE_PCT, MAX_CLEAR_RATE_PCT
+			])
 
 	print("=== OVERALL CLEAR RATE: %.1f%% (%d / %d) ===" % [
 		100.0 * float(grand_wins) / float(maxi(1, grand_runs)),
 		grand_wins,
 		grand_runs
 	])
+	if assert_balance:
+		if balance_failures.is_empty():
+			print("[PASS] Balance Band Gate: all 5 archetypes within [%.0f%%, %.0f%%]" % [
+				MIN_CLEAR_RATE_PCT, MAX_CLEAR_RATE_PCT
+			])
+			quit(0)
+		else:
+			for bf: String in balance_failures:
+				printerr("[FAIL] Balance Band Gate: " + bf)
+			quit(1)
+		return
 	quit(0)
 
 

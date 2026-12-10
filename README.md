@@ -30,17 +30,19 @@
 - **强制静态类型**：全部 GDScript 脚本显式声明变量、参数与返回类型。
 - **纯逻辑无头核心（`/src/core/`）**：全部继承 `RefCounted`，严禁引用 `SceneTree` / `Node`，毫秒级无头单测与蒙特卡洛模拟。
 - **双层防死循环熔断**：`BattleSimulator.gd` 写死 `MAX_STEPS = 120` 与 `MAX_CHAIN_DEPTH = 3`，所有战斗接收确定性 `rng_seed` 并只操作快照，确保 100% 可复现、零无限递归。
-- **合规零硬编码**：零 GPL/AGPL 依赖；脚本内无硬编码显示文本，全部通过 `data/localization.csv`（及导出包内置 `.translation` 回退）经 `TranslationServer` 渲染。
+- **合规资产与零硬编码**：零 GPL/AGPL 依赖；已通过 AssetVault 接入单作者 **Kenney CC0** UI 按钮、部门/HUD 图标与 `.ogg` 办公音效（精选 27 文件仅 61.2 KB，经 [AssetRegistry.gd](./src/ui/AssetRegistry.gd) 统一加载并自动维护 [CREDITS.md](./CREDITS.md)）；脚本内无硬编码显示文本，全部经 `TranslationServer` 渲染。
+- **多 AI 协作硬门禁**：详见 [AGENTS.md](./AGENTS.md)、[docs/ROADMAP.md](./docs/ROADMAP.md)、[docs/TASK_BOARD.md](./docs/TASK_BOARD.md) 与第一性原理对抗性审查报告 [docs/REDTEAM_AUDIT_MULTI_AI.md](./docs/REDTEAM_AUDIT_MULTI_AI.md)，合流前强制通过 `.\scripts\ai_gate.ps1` 机械门禁。
 
 ---
 
 ## 自动化验收与 1,000 局数值平衡报表
 
-### 1. Layer-1 无头自动化单测（31/31 全通过）
+### 1. Layer-1 无头自动化单测（56/56 全通过）
 运行 [tests/run_tests.gd](./tests/run_tests.gd) 验证：
 - **三语完整性**：103 个核心数据/UI 键 × `zh_CN / en / ja` 零缺失。
 - **2,100 次全 8 天发牌核验**：覆盖全部 5 部门与 6 类破绽，`ForgeryValidator` 与档案室线索定位器准确率 **100%**（0 误报、0 漏报）。
 - **600 场极限战斗压测**（含 `ARCHIVE + SEC` 超级连锁）：观测最大步数 `26 / 120`，最大链深精准截断于 `3 / 3`，确定性复现一致。
+- **AssetVault CC0 资产加载**：25 项活跃 UI 贴图、部门/HUD 图标与 `.ogg` 音效加载全绿。
 - **经济封顶、免费开除、存档 Schema v1 与第 8 天 Boss 重试回归测试**全部通过。
 
 ### 2. 1,000 局蒙特卡洛 5 大流派平衡数据
@@ -63,7 +65,11 @@
 paper-shift-impostor-desk/
 ├── project.godot                # Godot 4.x 工程配置 (1920x1080 GL Compatibility)
 ├── export_presets.cfg           # Windows Desktop & Web (itch.io) 导出预设
+├── AGENTS.md                    # 多 AI 协作硬规范 (必读入口)
 ├── SPEC.md                      # 最终工程规格书 (v2.1)
+├── CREDITS.md                   # AssetVault 自动生成的第三方资产合规署名
+├── assets/
+│   └── third_party/             # AssetVault 精选 CC0 资产 (Kenney UI / Icons / Audio)
 ├── data/
 │   ├── units.json               # 30 名员工数据定义 (5 部门 × 6 人)
 │   ├── synergies.json           # 5 大部门羁绊配置
@@ -78,19 +84,25 @@ paper-shift-impostor-desk/
 │   │   ├── ShopGenerator.gd
 │   │   ├── BattleSimulator.gd   # 双熔断离散事件队列结算器
 │   │   └── GameState.gd         # 状态机、印章封顶、存档序列化
-│   └── ui/                      # 1920x1080 单屏三区白模表现层
+│   └── ui/                      # 1920x1080 单屏三区表现层
+│       ├── AssetRegistry.gd     # 第三方资产统一加载入口
 │       ├── MainDesk.tscn
 │       ├── MainDesk.gd          # 主界面、10 秒引导浮层、只读 BattleEvent 播放器
 │       ├── RosterSlotCard.gd    # 拖拽/点击换位工位卡
 │       ├── StampBadge.gd        # 矢量绘制公章与 180° 倒置破绽
-│       ├── SfxSynth.gd          # 纯代码 PCM 实时合成音效
+│       ├── SfxSynth.gd          # Kenney OGG 音效播放器 (带 PCM 合成回退)
 │       └── LocalizationLoader.gd
 ├── tests/
-│   ├── run_tests.gd             # Layer-1 无头自动化单元测试套件
-│   └── balance_sim.gd           # 1,000 局无头蒙特卡洛平衡模拟器
+│   ├── run_tests.gd             # Layer-1 无头自动化单元测试套件 (56 项)
+│   └── balance_sim.gd           # 1,000 局无头蒙特卡洛平衡模拟器 (支持 --assert-balance)
 ├── scripts/
+│   ├── ai_gate.ps1              # 多 AI 合并前强制机械门禁 (-Full 含平衡+PCK验证)
+│   ├── merge_i18n.py            # 防冲突三语分片合并与完整性校验工具
 │   └── export_builds.ps1        # 一键单测门禁 + Windows / Web (itch.io) 导出脚本
 └── docs/
+    ├── ROADMAP.md               # 里程碑 3–4 多 AI 并行开发路线图
+    ├── TASK_BOARD.md            # 多 AI 任务认领看板与独占锁登记表
+    ├── REDTEAM_AUDIT_MULTI_AI.md# 第一性原理多 AI 协作对抗性审查报告
     └── balance_report.md        # 1,000 局调优前后数值平衡完整报表
 ```
 
@@ -107,13 +119,16 @@ paper-shift-impostor-desk/
 godot --path .
 ```
 
-### 运行无头单测与平衡模拟
+### 运行多 AI 机械门禁、无头单测与平衡模拟
 ```powershell
-# 运行 31 项 Layer-1 无头单元测试（2,100 次发牌 + 600 场极限模拟）
+# 运行多 AI 合并前全量门禁（静态红线检查 + i18n 校验 + 56 项单测 + 1,000 局平衡断言 + PCK 独立启动验证）
+.\scripts\ai_gate.ps1 -Full
+
+# 单独运行 56 项 Layer-1 无头单元测试
 godot --headless --path . --script res://tests/run_tests.gd
 
-# 运行 1,000 局 5 大流派蒙特卡洛平衡模拟
-godot --headless --path . --script res://tests/balance_sim.gd
+# 单独运行 1,000 局 5 大流派蒙特卡洛平衡模拟
+godot --headless --path . --script res://tests/balance_sim.gd -- --assert-balance
 ```
 
 ### 导出 Windows / itch.io Web 试玩包
@@ -131,5 +146,6 @@ godot --headless --path . --script res://tests/balance_sim.gd
 ## 开发进度
 
 - [x] **里程碑 1（白模止损期）**：纯逻辑无头核心、单屏三区白模、Layer-1 自动门禁单测
-- [x] **里程碑 2（全量 MVP 闭环）**：30 员工、5 羁绊、6 破绽、8 天 PvE Boss、拖拽换位、合成音效、三语全覆盖、1,000 局蒙特卡洛平衡调优、10 秒新手引导与双平台导出预设
-- [ ] **里程碑 3（资产与发行）**：接入商用 2D 纸质档案美术资产与 Noto Sans CJK 字体、主视觉胶囊图、Steamworks 成就与云存档、上线免费 Demo
+- [x] **里程碑 2（全量 MVP 闭环）**：30 员工、5 羁绊、6 破绽、8 天 PvE Boss、拖拽换位、1,000 局蒙特卡洛平衡调优、10 秒新手引导、AssetVault Kenney CC0 首批 UI/图标/音频接入与多 AI 协作规范落盘
+- [ ] **里程碑 3（多 AI 并行打磨与公开试玩）**：详见 [docs/ROADMAP.md](./docs/ROADMAP.md) 与 [docs/TASK_BOARD.md](./docs/TASK_BOARD.md)（`M3-01` UI 模块拆解 → 4 路并行质感/CJK 字体/悬停图鉴/局外成就 → itch.io 公开试玩止损门禁）
+- [ ] **里程碑 4（Steamworks 发行冲刺）**：`PlatformBridge` 接入 GodotSteam 成就与云存档、主视觉胶囊图、上线 Steam 商店页与免费 Demo

@@ -136,10 +136,10 @@ func _build_layout() -> void:
 	lbl_budget = _make_label(22, Color("#4ADE80"))
 	lbl_rep = _make_label(22, Color("#F87171"))
 	lbl_stamps = _make_label(22, Color("#FBBF24"))
-	status_row.add_child(lbl_day)
-	status_row.add_child(lbl_budget)
-	status_row.add_child(lbl_rep)
-	status_row.add_child(lbl_stamps)
+	status_row.add_child(_make_icon_stat("day", lbl_day, Color("#F8FAFC")))
+	status_row.add_child(_make_icon_stat("budget", lbl_budget, Color("#4ADE80")))
+	status_row.add_child(_make_icon_stat("rep", lbl_rep, Color("#F87171")))
+	status_row.add_child(_make_icon_stat("stamp", lbl_stamps, Color("#FBBF24")))
 
 	var spacer: Control = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -215,7 +215,7 @@ func _build_layout() -> void:
 	right_panel.add_child(right_vbox)
 
 	lbl_crisis_header = _make_label(20, Color("#FCA5A5"))
-	right_vbox.add_child(lbl_crisis_header)
+	right_vbox.add_child(_make_icon_stat("crisis", lbl_crisis_header, Color("#FCA5A5")))
 
 	var crisis_box: PanelContainer = _make_panel(Color("#3B1418"), Color("#DC2626"), 2, 10)
 	crisis_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -244,11 +244,15 @@ func _build_layout() -> void:
 	lbl_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fb_box.add_child(lbl_feedback)
 
-	btn_reroll = _make_action_button(Color("#2563EB"), 20, 50)
+	btn_reroll = _make_action_button(Color("#2563EB"), 20, 50, "blue")
+	var reroll_tex: Texture2D = AssetRegistry.get_hud_icon("reroll")
+	if reroll_tex != null:
+		btn_reroll.icon = reroll_tex
+		btn_reroll.expand_icon = true
 	btn_reroll.pressed.connect(_on_reroll_pressed)
 	right_vbox.add_child(btn_reroll)
 
-	btn_start_battle = _make_action_button(Color("#DC2626"), 22, 60)
+	btn_start_battle = _make_action_button(Color("#DC2626"), 22, 60, "red")
 	btn_start_battle.pressed.connect(_on_start_battle_pressed)
 	right_vbox.add_child(btn_start_battle)
 
@@ -459,9 +463,25 @@ func _build_dossier_card(shop_idx: int, offer: Dictionary) -> PanelContainer:
 	avatar_box.custom_minimum_size = Vector2(0, 96)
 	header_row.add_child(avatar_box)
 
+	var av_hbox: HBoxContainer = HBoxContainer.new()
+	av_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	av_hbox.add_theme_constant_override("separation", 8)
+	avatar_box.add_child(av_hbox)
+
+	var dept_tex: Texture2D = AssetRegistry.get_dept_icon(String(offer.get("dept", "AUDIT")))
+	if dept_tex != null:
+		var ic: TextureRect = TextureRect.new()
+		ic.texture = dept_tex
+		ic.custom_minimum_size = Vector2(40, 40)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.modulate = Color("#FEF08A") if is_gold else Color("#FFFFFF")
+		av_hbox.add_child(ic)
+
 	var av_vbox: VBoxContainer = VBoxContainer.new()
 	av_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	avatar_box.add_child(av_vbox)
+	av_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	av_hbox.add_child(av_vbox)
 
 	if is_gold:
 		var gold_lbl: Label = _make_label(16, Color("#FEF08A"))
@@ -520,14 +540,14 @@ func _build_dossier_card(shop_idx: int, offer: Dictionary) -> PanelContainer:
 	btn_row.add_theme_constant_override("separation", 10)
 	vbox.add_child(btn_row)
 
-	var hire_btn: Button = _make_action_button(Color("#15803D"), 18, 48)
+	var hire_btn: Button = _make_action_button(Color("#15803D"), 18, 48, "green")
 	hire_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hire_btn.text = tr("BTN_HIRE").format({"cost": int(offer.get("cost", 3))})
 	hire_btn.disabled = (state.phase != GameState.Phase.SHOP_AND_ARRANGE) or (state.budget < int(offer.get("cost", 3)))
 	hire_btn.pressed.connect(func() -> void: _on_hire_pressed(shop_idx))
 	btn_row.add_child(hire_btn)
 
-	var rej_btn: Button = _make_action_button(Color("#B91C1C"), 18, 48)
+	var rej_btn: Button = _make_action_button(Color("#B91C1C"), 18, 48, "red")
 	rej_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rej_btn.text = tr("BTN_REJECT")
 	rej_btn.disabled = (state.phase != GameState.Phase.SHOP_AND_ARRANGE) or (state.reject_stamps_left <= 0)
@@ -626,7 +646,19 @@ func _refresh_roster() -> void:
 				"idx": i + 1,
 				"dept": tr("DEPT_" + String(u.get("dept", "AUDIT")))
 			})
-			sv.add_child(dept_lbl)
+			var slot_hdr: HBoxContainer = HBoxContainer.new()
+			slot_hdr.add_theme_constant_override("separation", 6)
+			var s_icon_tex: Texture2D = AssetRegistry.get_hud_icon("impostor") if is_revealed else AssetRegistry.get_dept_icon(String(u.get("dept", "AUDIT")))
+			if s_icon_tex != null:
+				var s_ic: TextureRect = TextureRect.new()
+				s_ic.texture = s_icon_tex
+				s_ic.custom_minimum_size = Vector2(22, 22)
+				s_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				s_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				s_ic.modulate = Color("#FCA5A5") if is_revealed else Color("#E2E8F0")
+				slot_hdr.add_child(s_ic)
+			slot_hdr.add_child(dept_lbl)
+			sv.add_child(slot_hdr)
 
 			var n_lbl: Label = _make_label(19, Color("#FFFFFF"))
 			n_lbl.text = "%s (%s)" % [
@@ -1094,11 +1126,46 @@ func _make_label(font_size: int, font_color: Color) -> Label:
 	return l
 
 
-func _make_action_button(bg_color: Color, font_size: int, min_h: int) -> Button:
+func _make_icon_stat(icon_key: String, lbl: Label, tint: Color) -> HBoxContainer:
+	var hb: HBoxContainer = HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 6)
+	var tex: Texture2D = AssetRegistry.get_hud_icon(icon_key)
+	if tex != null:
+		var tr_node: TextureRect = TextureRect.new()
+		tr_node.texture = tex
+		tr_node.custom_minimum_size = Vector2(26, 26)
+		tr_node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr_node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr_node.modulate = tint
+		hb.add_child(tr_node)
+	hb.add_child(lbl)
+	return hb
+
+
+func _make_action_button(bg_color: Color, font_size: int, min_h: int, tex_key: String = "") -> Button:
 	var b: Button = Button.new()
 	b.custom_minimum_size = Vector2(0, min_h)
 	b.add_theme_font_size_override("font_size", font_size)
 	b.add_theme_color_override("font_color", Color("#FFFFFF"))
+	var btn_tex: Texture2D = AssetRegistry.get_button_texture(tex_key) if tex_key != "" else null
+	if btn_tex != null:
+		var sbt: StyleBoxTexture = StyleBoxTexture.new()
+		sbt.texture = btn_tex
+		sbt.texture_margin_left = 10
+		sbt.texture_margin_right = 10
+		sbt.texture_margin_top = 8
+		sbt.texture_margin_bottom = 12
+		sbt.content_margin_left = 10
+		sbt.content_margin_right = 10
+		sbt.modulate_color = Color(0.92, 0.92, 0.92, 1.0)
+		b.add_theme_stylebox_override("normal", sbt)
+		var sbt_h: StyleBoxTexture = sbt.duplicate() as StyleBoxTexture
+		sbt_h.modulate_color = Color(1.08, 1.08, 1.08, 1.0)
+		b.add_theme_stylebox_override("hover", sbt_h)
+		var sbt_d: StyleBoxTexture = sbt.duplicate() as StyleBoxTexture
+		sbt_d.modulate_color = Color(0.45, 0.45, 0.45, 0.8)
+		b.add_theme_stylebox_override("disabled", sbt_d)
+		return b
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
 	sb.bg_color = bg_color
 	sb.set_corner_radius_all(6)
