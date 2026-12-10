@@ -56,9 +56,9 @@ def get_changed_files(base_ref: str) -> list[str]:
             if ln.strip():
                 changed.add(ln.strip().replace("\\", "/"))
 
-    # 2. Uncommitted staged, unstaged, and untracked files
+    # 2. Uncommitted staged, unstaged, and untracked files (-uall prevents directory collapse)
     p2 = subprocess.run(
-        ["git", "-C", ROOT, "status", "--porcelain"],
+        ["git", "-C", ROOT, "status", "--porcelain", "-uall"],
         capture_output=True, text=True, check=True
     )
     for ln in p2.stdout.splitlines():
