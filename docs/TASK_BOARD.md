@@ -14,9 +14,9 @@
 | `M3-03` | Noto Sans CJK 字体接入与双分辨率三语零溢出质检 | W1 | `DONE` | Typography Maker | `M3-01` | `assets/third_party/noto-**, src/ui/ThemeFactory.gd, tests/test_ui_layout.gd, CREDITS.md, .assetvault-used.json` | — | Standard | **Yes** |
 | `M3-04` | 羁绊详情悬停浮窗、工位增益提示与政令速查卡 | W1 | `DONE` | UX Maker | `M3-01` | `src/ui/views/TopBarView.gd, src/ui/views/RosterQueueView.gd, src/ui/components/SynergyTooltip.gd, data/i18n_fragments/m3-04.csv` | `TIP_` | Standard | No |
 | `M3-05` | 局外生涯统计、10 项成就与无尽加班模式 | W1 | `DONE` | Gameplay Maker | `M3-01` | `src/core/MetaProfile.gd, data/achievements.json, src/ui/views/MetaOverlayView.gd, tests/test_meta.gd, data/i18n_fragments/m3-05.csv` | `META_` | Full | No |
-| `M3-06` | Wave 1 串行合流、三语合并、1,000 局复测与公开试玩导出 | W2 | `READY (HITL)` | Integrator | `M3-02, M3-03, M3-04, M3-05` | `data/localization.csv, data/i18n_fragments/**, src/ui/MainDesk.gd, export_presets.cfg, project.godot, docs/TASK_BOARD.md` | — | Full | **Yes** |
-| `M4-01` | `PlatformBridge` 抽象与 GodotSteam 成就/云存档桥接 | M4 | `BLOCKED` | Platform Maker | `M3-06` | `src/platform/**, tests/test_platform.gd` | `PLAT_` | Standard | **Yes** |
-| `M4-02` | Steam 主视觉胶囊图集成与新品节 Demo 交付 | M4 | `BLOCKED` | Release Lead | `M3-06` | `assets/store/**, README.md, SPEC.md` | — | Full | **Yes** |
+| `M3-06` | Wave 1 串行合流、三语合并、1,000 局复测与公开试玩导出 | W2 | `DONE` | Integrator | `M3-02, M3-03, M3-04, M3-05` | `data/localization.csv, data/i18n_fragments/**, src/ui/MainDesk.gd, export_presets.cfg, project.godot, docs/TASK_BOARD.md` | — | Full | **Yes** |
+| `M4-01` | `PlatformBridge` 抽象与 GodotSteam 成就/云存档桥接 | M4 | `READY (HITL)` | Platform Maker | `M3-06` | `src/platform/**, tests/test_platform.gd` | `PLAT_` | Standard | **Yes** |
+| `M4-02` | Steam 主视觉胶囊图集成与新品节 Demo 交付 | M4 | `READY (HITL)` | Release Lead | `M3-06` | `assets/store/**, README.md, SPEC.md` | — | Full | **Yes** |
 
 ## 独占锁登记表（同一时刻最多 1 个任务持锁）
 
