@@ -12,71 +12,52 @@ var is_loaded: bool = false
 
 
 func load_all(base_dir: String = "res://data") -> bool:
-	units_by_id.clear()
-	unit_list.clear()
-	synergies_by_id.clear()
-	synergy_list.clear()
-	daily_rules.clear()
-	encounters_by_day.clear()
-	forgery_pools.clear()
+	units_by_id.clear(); unit_list.clear()
+	synergies_by_id.clear(); synergy_list.clear()
+	daily_rules.clear(); encounters_by_day.clear(); forgery_pools.clear()
 
-	var units_data: Dictionary = _read_json_dict(base_dir + "/units.json")
-	if units_data.is_empty():
+	if not _load_section(base_dir + "/units.json", "units", unit_list, units_by_id, "id"):
 		return false
-	for item: Variant in units_data.get("units", []):
-		if item is Dictionary:
-			var u: Dictionary = item
-			unit_list.append(u)
-			units_by_id[String(u.get("id", ""))] = u
-
-	var syn_data: Dictionary = _read_json_dict(base_dir + "/synergies.json")
-	if syn_data.is_empty():
+	if not _load_section(base_dir + "/synergies.json", "synergies", synergy_list, synergies_by_id, "id"):
 		return false
-	for item: Variant in syn_data.get("synergies", []):
-		if item is Dictionary:
-			var s: Dictionary = item
-			synergy_list.append(s)
-			synergies_by_id[String(s.get("id", ""))] = s
-
-	var rules_data: Dictionary = _read_json_dict(base_dir + "/daily_rules.json")
-	if rules_data.is_empty():
+	if not _load_section(base_dir + "/daily_rules.json", "daily_rules", daily_rules, {}, ""):
 		return false
-	for item: Variant in rules_data.get("daily_rules", []):
-		if item is Dictionary:
-			daily_rules.append(item)
-
-	var enc_data: Dictionary = _read_json_dict(base_dir + "/encounters.json")
-	if enc_data.is_empty():
+	var enc_list: Array[Dictionary] = []
+	if not _load_section(base_dir + "/encounters.json", "encounters", enc_list, {}, ""):
 		return false
-	for item: Variant in enc_data.get("encounters", []):
-		if item is Dictionary:
-			var e: Dictionary = item
-			encounters_by_day[int(e.get("day", 0))] = e
+	for e: Dictionary in enc_list:
+		encounters_by_day[int(e.get("day", 0))] = e
 
 	forgery_pools = _read_json_dict(base_dir + "/forgery_pools.json")
 	if forgery_pools.is_empty():
 		return false
-
 	is_loaded = true
 	return true
 
 
 func get_encounter_for_day(day: int) -> Dictionary:
-	if encounters_by_day.has(day):
-		return encounters_by_day[day]
-	return {}
+	return encounters_by_day.get(day, {}) as Dictionary
 
 
 func get_unit(unit_id: String) -> Dictionary:
-	if units_by_id.has(unit_id):
-		return units_by_id[unit_id]
-	return {}
+	return units_by_id.get(unit_id, {}) as Dictionary
 
 
 func get_synergy(dept_id: String) -> Dictionary:
-	if synergies_by_id.has(dept_id):
-		return synergies_by_id[dept_id]
-	return {}
+	return synergies_by_id.get(dept_id, {}) as Dictionary
+
+
+func _load_section(path: String, array_key: String, out_list: Array[Dictionary], out_map: Dictionary, id_key: String) -> bool:
+	var data: Dictionary = _read_json_dict(path)
+	if data.is_empty():
+		return false
+	for item: Variant in data.get(array_key, []):
+		if item is Dictionary:
+			var d: Dictionary = item as Dictionary
+			out_list.append(d)
+			if id_key != "":
+				out_map[String(d.get(id_key, ""))] = d
+	return true
 
 
 func _read_json_dict(path: String) -> Dictionary:
@@ -91,6 +72,6 @@ func _read_json_dict(path: String) -> Dictionary:
 	file.close()
 	var parsed: Variant = JSON.parse_string(text)
 	if parsed is Dictionary:
-		return parsed
+		return parsed as Dictionary
 	push_error("DataLoader: invalid JSON root in " + path)
 	return {}

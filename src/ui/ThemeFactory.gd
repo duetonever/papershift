@@ -6,34 +6,12 @@ const REF_VIEWPORT_DECK: Vector2i = Vector2i(1280, 800)
 const SCALE_FULL_HD: float = 1.0
 const SCALE_STEAM_DECK: float = 0.84
 
-const NOTO_SC_REGULAR_PATHS: Array[String] = [
-	"res://assets/third_party/noto-sans-cjk/NotoSansSC-Regular.ttf",
-	"res://assets/third_party/noto-sans-cjk/NotoSansSC-Regular.otf"
-]
-const NOTO_JP_REGULAR_PATHS: Array[String] = [
-	"res://assets/third_party/noto-sans-cjk/NotoSansJP-Regular.ttf",
-	"res://assets/third_party/noto-sans-cjk/NotoSansJP-Regular.otf"
-]
-const NOTO_SC_BOLD_PATHS: Array[String] = [
-	"res://assets/third_party/noto-sans-cjk/NotoSansSC-Bold.ttf",
-	"res://assets/third_party/noto-sans-cjk/NotoSansSC-Bold.otf"
-]
-const NOTO_JP_BOLD_PATHS: Array[String] = [
-	"res://assets/third_party/noto-sans-cjk/NotoSansJP-Bold.ttf",
-	"res://assets/third_party/noto-sans-cjk/NotoSansJP-Bold.otf"
-]
+const NOTO_SC_REGULAR_PATHS: Array[String] = ["res://assets/third_party/noto-sans-cjk/NotoSansSC-Regular.ttf", "res://assets/third_party/noto-sans-cjk/NotoSansSC-Regular.otf"]
+const NOTO_JP_REGULAR_PATHS: Array[String] = ["res://assets/third_party/noto-sans-cjk/NotoSansJP-Regular.ttf", "res://assets/third_party/noto-sans-cjk/NotoSansJP-Regular.otf"]
+const NOTO_SC_BOLD_PATHS: Array[String] = ["res://assets/third_party/noto-sans-cjk/NotoSansSC-Bold.ttf", "res://assets/third_party/noto-sans-cjk/NotoSansSC-Bold.otf"]
+const NOTO_JP_BOLD_PATHS: Array[String] = ["res://assets/third_party/noto-sans-cjk/NotoSansJP-Bold.ttf", "res://assets/third_party/noto-sans-cjk/NotoSansJP-Bold.otf"]
+const SYSTEM_CJK_FALLBACK_NAMES: Array[String] = ["Noto Sans CJK SC", "Noto Sans CJK JP", "Microsoft YaHei UI", "Yu Gothic UI", "PingFang SC", "Noto Sans", "Segoe UI"]
 
-const SYSTEM_CJK_FALLBACK_NAMES: Array[String] = [
-	"Noto Sans CJK SC",
-	"Noto Sans CJK JP",
-	"Microsoft YaHei UI",
-	"Yu Gothic UI",
-	"PingFang SC",
-	"Noto Sans",
-	"Segoe UI"
-]
-
-# ART_BIBLE.md unified palette tokens
 const COLOR_SLATE_SURFACE: Color = Color("#1E293B")
 const COLOR_DESK_BG: Color = Color("#0F172A")
 const COLOR_PAPER: Color = Color("#F8FAFC")
@@ -56,383 +34,195 @@ const META_BASE_SB_MARGINS: StringName = &"_tf_base_sb_margins"
 const META_BASE_OFFSETS: StringName = &"_tf_base_offsets"
 const META_BASE_LABEL_WRAP: StringName = &"_tf_base_label_wrap"
 
-
 static func compute_scale_factor(viewport_size: Vector2i = REF_VIEWPORT_FULL_HD) -> float:
-	if viewport_size.x <= 0 or viewport_size.y <= 0:
-		return SCALE_FULL_HD
-	if viewport_size.x >= REF_VIEWPORT_FULL_HD.x and viewport_size.y >= REF_VIEWPORT_FULL_HD.y:
-		return SCALE_FULL_HD
-	if viewport_size == REF_VIEWPORT_DECK:
-		return SCALE_STEAM_DECK
-	var w_ratio: float = float(viewport_size.x) / float(REF_VIEWPORT_FULL_HD.x)
-	var h_ratio: float = float(viewport_size.y) / float(REF_VIEWPORT_FULL_HD.y)
-	var min_ratio: float = minf(w_ratio, h_ratio)
-	var deck_ratio: float = minf(
-		float(REF_VIEWPORT_DECK.x) / float(REF_VIEWPORT_FULL_HD.x),
-		float(REF_VIEWPORT_DECK.y) / float(REF_VIEWPORT_FULL_HD.y)
-	)
-	if min_ratio <= deck_ratio:
-		return clampf(SCALE_STEAM_DECK * (min_ratio / deck_ratio), 0.70, SCALE_STEAM_DECK)
-	var t: float = clampf((min_ratio - deck_ratio) / (1.0 - deck_ratio), 0.0, 1.0)
-	return lerpf(SCALE_STEAM_DECK, SCALE_FULL_HD, t)
-
+	if viewport_size.x <= 0 or viewport_size.y <= 0: return SCALE_FULL_HD
+	if viewport_size.x >= REF_VIEWPORT_FULL_HD.x and viewport_size.y >= REF_VIEWPORT_FULL_HD.y: return SCALE_FULL_HD
+	if viewport_size == REF_VIEWPORT_DECK: return SCALE_STEAM_DECK
+	var min_r: float = minf(float(viewport_size.x) / float(REF_VIEWPORT_FULL_HD.x), float(viewport_size.y) / float(REF_VIEWPORT_FULL_HD.y))
+	var deck_r: float = minf(float(REF_VIEWPORT_DECK.x) / float(REF_VIEWPORT_FULL_HD.x), float(REF_VIEWPORT_DECK.y) / float(REF_VIEWPORT_FULL_HD.y))
+	if min_r <= deck_r:
+		return clampf(SCALE_STEAM_DECK * (min_r / deck_r), 0.70, SCALE_STEAM_DECK)
+	return lerpf(SCALE_STEAM_DECK, SCALE_FULL_HD, clampf((min_r - deck_r) / (1.0 - deck_r), 0.0, 1.0))
 
 static func get_font_source_label() -> String:
-	var sc_font: Font = _try_load_first_font(NOTO_SC_REGULAR_PATHS)
-	var jp_font: Font = _try_load_first_font(NOTO_JP_REGULAR_PATHS)
-	if sc_font != null or jp_font != null:
-		return "noto_bundled"
-	return "system_cjk_fallback"
-
+	return "noto_bundled" if (_try_load_first_font(NOTO_SC_REGULAR_PATHS) != null or _try_load_first_font(NOTO_JP_REGULAR_PATHS) != null) else "system_cjk_fallback"
 
 static func build_theme(viewport_size: Vector2i = REF_VIEWPORT_FULL_HD) -> Theme:
-	var scale: float = compute_scale_factor(viewport_size)
-	var regular_font: Font = _resolve_primary_font(false)
-	var bold_font: Font = _resolve_primary_font(true)
+	var sc: float = compute_scale_factor(viewport_size)
+	var reg: Font = _resolve_primary_font(false)
+	var bold: Font = _resolve_primary_font(true)
+	var t: Theme = Theme.new()
+	t.default_font = reg
+	t.default_font_size = _scaled_px(18, sc, 12)
 
-	var theme: Theme = Theme.new()
-	theme.default_font = regular_font
-	theme.default_font_size = _scaled_px(18, scale, 12)
+	t.set_font("font", "Label", reg); t.set_font_size("font_size", "Label", _scaled_px(18, sc, 12))
+	t.set_color("font_color", "Label", COLOR_TEXT_LIGHT); t.set_constant("line_spacing", "Label", _scaled_px(3, sc, 1))
 
-	# Label typography
-	theme.set_font("font", "Label", regular_font)
-	theme.set_font_size("font_size", "Label", _scaled_px(18, scale, 12))
-	theme.set_color("font_color", "Label", COLOR_TEXT_LIGHT)
-	theme.set_constant("line_spacing", "Label", _scaled_px(3, scale, 1))
+	t.set_font("font", "Button", reg); t.set_font_size("font_size", "Button", _scaled_px(16, sc, 12))
+	t.set_color("font_color", "Button", COLOR_TEXT_LIGHT); t.set_color("font_hover_color", "Button", Color("#FFFFFF"))
+	t.set_color("font_pressed_color", "Button", COLOR_GOLD_PAPER); t.set_color("font_disabled_color", "Button", COLOR_TEXT_DISABLED)
+	t.set_constant("h_separation", "Button", _scaled_px(6, sc, 3))
+	var px: int = _scaled_px(10, sc, 5); var py: int = _scaled_px(5, sc, 3)
+	t.set_stylebox("normal", "Button", _make_flat_box(COLOR_BORDER_SUBTLE, COLOR_BORDER_DEFAULT, 1, 6, px, py))
+	t.set_stylebox("hover", "Button", _make_flat_box(COLOR_BORDER_SUBTLE.lightened(0.12), COLOR_FOCUS_SKY, 1, 6, px, py))
+	t.set_stylebox("pressed", "Button", _make_flat_box(COLOR_SLATE_SURFACE, COLOR_GOLD_ACCENT, 2, 6, px, py))
+	t.set_stylebox("disabled", "Button", _make_flat_box(COLOR_DESK_BG, COLOR_BORDER_SUBTLE, 1, 6, px, py))
+	t.set_stylebox("focus", "Button", _make_flat_box(Color(0, 0, 0, 0), COLOR_FOCUS_SKY, 2, 6, px, py))
 
-	# Button typography & ART_BIBLE slate surfaces
-	theme.set_font("font", "Button", regular_font)
-	theme.set_font_size("font_size", "Button", _scaled_px(16, scale, 12))
-	theme.set_color("font_color", "Button", COLOR_TEXT_LIGHT)
-	theme.set_color("font_hover_color", "Button", Color("#FFFFFF"))
-	theme.set_color("font_pressed_color", "Button", COLOR_GOLD_PAPER)
-	theme.set_color("font_disabled_color", "Button", COLOR_TEXT_DISABLED)
-	theme.set_constant("h_separation", "Button", _scaled_px(6, scale, 3))
+	var rtl_px: int = _scaled_px(18, sc, 12)
+	for fn_key: String in ["normal_font", "italics_font", "mono_font"]:
+		t.set_font(fn_key, "RichTextLabel", reg)
+	for fn_key: String in ["bold_font", "bold_italics_font"]:
+		t.set_font(fn_key, "RichTextLabel", bold)
+	for sz_key: String in ["normal_font_size", "bold_font_size", "italics_font_size", "bold_italics_font_size", "mono_font_size"]:
+		t.set_font_size(sz_key, "RichTextLabel", rtl_px)
+	t.set_color("default_color", "RichTextLabel", COLOR_TEXT_LIGHT)
+	t.set_constant("line_separation", "RichTextLabel", _scaled_px(3, sc, 1))
 
-	var btn_pad_x: int = _scaled_px(10, scale, 5)
-	var btn_pad_y: int = _scaled_px(5, scale, 3)
-	theme.set_stylebox("normal", "Button", _make_flat_box(COLOR_BORDER_SUBTLE, COLOR_BORDER_DEFAULT, 1, 6, btn_pad_x, btn_pad_y))
-	theme.set_stylebox("hover", "Button", _make_flat_box(COLOR_BORDER_SUBTLE.lightened(0.12), COLOR_FOCUS_SKY, 1, 6, btn_pad_x, btn_pad_y))
-	theme.set_stylebox("pressed", "Button", _make_flat_box(COLOR_SLATE_SURFACE, COLOR_GOLD_ACCENT, 2, 6, btn_pad_x, btn_pad_y))
-	theme.set_stylebox("disabled", "Button", _make_flat_box(COLOR_DESK_BG, COLOR_BORDER_SUBTLE, 1, 6, btn_pad_x, btn_pad_y))
-	theme.set_stylebox("focus", "Button", _make_flat_box(Color(0.0, 0.0, 0.0, 0.0), COLOR_FOCUS_SKY, 2, 6, btn_pad_x, btn_pad_y))
+	var pad: int = _scaled_px(10, sc, 6)
+	t.set_stylebox("panel", "PanelContainer", _make_flat_box(COLOR_SLATE_SURFACE, COLOR_BORDER_DEFAULT, 2, 8, pad, pad))
+	t.set_constant("separation", "VBoxContainer", _scaled_px(10, sc, 4))
+	t.set_constant("separation", "HBoxContainer", _scaled_px(10, sc, 4))
+	var mh: int = _scaled_px(18, sc, 10); var mv: int = _scaled_px(14, sc, 8)
+	for m_pair: Array in [["margin_left", mh], ["margin_right", mh], ["margin_top", mv], ["margin_bottom", mv]]:
+		t.set_constant(String(m_pair[0]), "MarginContainer", int(m_pair[1]))
 
-	# RichTextLabel typography (Battle log & BBCode)
-	var rtl_size: int = _scaled_px(18, scale, 12)
-	theme.set_font("normal_font", "RichTextLabel", regular_font)
-	theme.set_font("bold_font", "RichTextLabel", bold_font)
-	theme.set_font("italics_font", "RichTextLabel", regular_font)
-	theme.set_font("bold_italics_font", "RichTextLabel", bold_font)
-	theme.set_font("mono_font", "RichTextLabel", regular_font)
-	theme.set_font_size("normal_font_size", "RichTextLabel", rtl_size)
-	theme.set_font_size("bold_font_size", "RichTextLabel", rtl_size)
-	theme.set_font_size("italics_font_size", "RichTextLabel", rtl_size)
-	theme.set_font_size("bold_italics_font_size", "RichTextLabel", rtl_size)
-	theme.set_font_size("mono_font_size", "RichTextLabel", rtl_size)
-	theme.set_color("default_color", "RichTextLabel", COLOR_TEXT_LIGHT)
-	theme.set_constant("line_separation", "RichTextLabel", _scaled_px(3, scale, 1))
-
-	# Container spacing & panel defaults
-	var panel_pad: int = _scaled_px(10, scale, 6)
-	theme.set_stylebox("panel", "PanelContainer", _make_flat_box(COLOR_SLATE_SURFACE, COLOR_BORDER_DEFAULT, 2, 8, panel_pad, panel_pad))
-	theme.set_constant("separation", "VBoxContainer", _scaled_px(10, scale, 4))
-	theme.set_constant("separation", "HBoxContainer", _scaled_px(10, scale, 4))
-
-	var m_h: int = _scaled_px(18, scale, 10)
-	var m_v: int = _scaled_px(14, scale, 8)
-	theme.set_constant("margin_left", "MarginContainer", m_h)
-	theme.set_constant("margin_right", "MarginContainer", m_h)
-	theme.set_constant("margin_top", "MarginContainer", m_v)
-	theme.set_constant("margin_bottom", "MarginContainer", m_v)
-
-	# Tooltip tokens (shared by hover cards & synergy hints)
-	theme.set_stylebox("panel", "TooltipPanel", _make_flat_box(COLOR_DESK_BG, COLOR_GOLD_ACCENT, 2, 6, _scaled_px(10, scale, 6), _scaled_px(8, scale, 4)))
-	theme.set_font("font", "TooltipLabel", regular_font)
-	theme.set_font_size("font_size", "TooltipLabel", _scaled_px(15, scale, 12))
-	theme.set_color("font_color", "TooltipLabel", COLOR_TEXT_LIGHT)
-
-	return theme
-
+	t.set_stylebox("panel", "TooltipPanel", _make_flat_box(COLOR_DESK_BG, COLOR_GOLD_ACCENT, 2, 6, _scaled_px(10, sc, 6), _scaled_px(8, sc, 4)))
+	t.set_font("font", "TooltipLabel", reg); t.set_font_size("font_size", "TooltipLabel", _scaled_px(15, sc, 12))
+	t.set_color("font_color", "TooltipLabel", COLOR_TEXT_LIGHT)
+	return t
 
 static func apply_to_root(root_ctrl: Control, viewport_size: Vector2i = REF_VIEWPORT_FULL_HD) -> Theme:
 	var theme: Theme = build_theme(viewport_size)
-	if root_ctrl == null:
-		return theme
+	if root_ctrl == null: return theme
 	root_ctrl.theme = theme
-	var scale: float = compute_scale_factor(viewport_size)
-	var has_valid_vp: bool = (viewport_size.x > 0 and viewport_size.y > 0)
-	var w_scale: float = clampf(float(viewport_size.x) / float(REF_VIEWPORT_FULL_HD.x), 0.60, 1.0) if has_valid_vp else SCALE_FULL_HD
-	var h_scale: float = clampf(float(viewport_size.y) / float(REF_VIEWPORT_FULL_HD.y), 0.60, 1.0) if has_valid_vp else SCALE_FULL_HD
-	_apply_responsive_metrics_recursive(root_ctrl, scale, w_scale, h_scale)
+	var ok_vp: bool = viewport_size.x > 0 and viewport_size.y > 0
+	var ws: float = clampf(float(viewport_size.x) / float(REF_VIEWPORT_FULL_HD.x), 0.60, 1.0) if ok_vp else SCALE_FULL_HD
+	var hs: float = clampf(float(viewport_size.y) / float(REF_VIEWPORT_FULL_HD.y), 0.60, 1.0) if ok_vp else SCALE_FULL_HD
+	_apply_responsive_metrics_recursive(root_ctrl, compute_scale_factor(viewport_size), ws, hs)
 	return theme
 
-
-static func _apply_responsive_metrics_recursive(node: Node, typo_scale: float, w_scale: float, h_scale: float) -> void:
-	var is_compact: bool = (typo_scale < 0.999) or (w_scale < 0.999) or (h_scale < 0.999)
-	var space_scale: float = minf(w_scale, h_scale)
-	var font_scale: float = minf(typo_scale, lerpf(space_scale, typo_scale, 0.55)) if is_compact else 1.0
+static func _apply_responsive_metrics_recursive(node: Node, typo_s: float, ws: float, hs: float) -> void:
+	var compact: bool = (typo_s < 0.999) or (ws < 0.999) or (hs < 0.999)
+	var sp_s: float = minf(ws, hs)
+	var fs_s: float = minf(typo_s, lerpf(sp_s, typo_s, 0.55)) if compact else 1.0
 
 	if node is Control:
-		var ctrl: Control = node as Control
-
-		# 0. Repair full-rect overlays collapsed by post-add_child set_anchors_preset(PRESET_FULL_RECT)
-		if (
-			is_equal_approx(ctrl.anchor_left, 0.0)
-			and is_equal_approx(ctrl.anchor_top, 0.0)
-			and is_equal_approx(ctrl.anchor_right, 1.0)
-			and is_equal_approx(ctrl.anchor_bottom, 1.0)
-			and is_equal_approx(ctrl.offset_left, 0.0)
-			and is_equal_approx(ctrl.offset_top, 0.0)
-			and ctrl.offset_right < -1.0
-			and ctrl.offset_bottom < -1.0
-		):
-			ctrl.offset_right = 0.0
-			ctrl.offset_bottom = 0.0
-
-		# 1. Scale explicit font_size overrides (idempotently via baseline metadata)
-		if ctrl.has_theme_font_size_override("font_size"):
-			var base_fs: int = _get_or_store_int_meta(ctrl, META_BASE_FONT_SIZE, ctrl.get_theme_font_size("font_size"))
-			var target_fs: int = base_fs if not is_compact else _scaled_px(base_fs, font_scale, 11)
-			ctrl.add_theme_font_size_override("font_size", target_fs)
-
-		if ctrl is RichTextLabel and ctrl.has_theme_font_size_override("normal_font_size"):
-			var base_rtl: int = _get_or_store_int_meta(ctrl, META_BASE_RTL_FONT_SIZE, ctrl.get_theme_font_size("normal_font_size"))
-			var target_rtl: int = base_rtl if not is_compact else _scaled_px(base_rtl, font_scale, 12)
-			ctrl.add_theme_font_size_override("normal_font_size", target_rtl)
-
-		# 2. Scale BoxContainer separation overrides
-		if ctrl is BoxContainer and ctrl.has_theme_constant_override("separation"):
-			var base_sep: int = _get_or_store_int_meta(ctrl, META_BASE_SEP, ctrl.get_theme_constant("separation"))
-			var sep_factor: float = (w_scale * 0.72) if (ctrl is HBoxContainer) else (h_scale * 0.72)
-			var target_sep: int = base_sep if not is_compact else _scaled_px(base_sep, sep_factor, 2)
-			ctrl.add_theme_constant_override("separation", target_sep)
-
-		# 3. Scale MarginContainer margin overrides
-		if ctrl is MarginContainer:
-			var has_any_m: bool = (
-				ctrl.has_theme_constant_override("margin_left")
-				or ctrl.has_theme_constant_override("margin_right")
-				or ctrl.has_theme_constant_override("margin_top")
-				or ctrl.has_theme_constant_override("margin_bottom")
-			)
-			if has_any_m:
-				var base_m: PackedInt32Array = _get_or_store_margins_meta(ctrl)
-				ctrl.add_theme_constant_override("margin_left", base_m[0] if not is_compact else _scaled_px(base_m[0], w_scale * 0.85, 6))
-				ctrl.add_theme_constant_override("margin_right", base_m[1] if not is_compact else _scaled_px(base_m[1], w_scale * 0.85, 6))
-				ctrl.add_theme_constant_override("margin_top", base_m[2] if not is_compact else _scaled_px(base_m[2], h_scale * 0.75, 4))
-				ctrl.add_theme_constant_override("margin_bottom", base_m[3] if not is_compact else _scaled_px(base_m[3], h_scale * 0.75, 4))
-
-		# 4. Scale PanelContainer StyleBoxFlat content margins
-		if ctrl is PanelContainer and ctrl.has_theme_stylebox_override("panel"):
-			var sb: StyleBox = ctrl.get_theme_stylebox("panel")
-			if sb is StyleBoxFlat:
-				var flat: StyleBoxFlat = sb as StyleBoxFlat
-				var base_sb: PackedFloat32Array = _get_or_store_sb_margins_meta(ctrl, flat)
-				var pad_factor: float = space_scale * 0.80
-				flat.content_margin_left = base_sb[0] if not is_compact else maxf(4.0, round(base_sb[0] * pad_factor))
-				flat.content_margin_right = base_sb[1] if not is_compact else maxf(4.0, round(base_sb[1] * pad_factor))
-				flat.content_margin_top = base_sb[2] if not is_compact else maxf(3.0, round(base_sb[2] * pad_factor))
-				flat.content_margin_bottom = base_sb[3] if not is_compact else maxf(3.0, round(base_sb[3] * pad_factor))
-
-		# 5. Scale custom_minimum_size (with dedicated compact ratio for Stage3DWindowSpacer)
-		var base_min: Vector2 = _get_or_store_vec2_meta(ctrl, META_BASE_MIN_SIZE, ctrl.custom_minimum_size)
-		if base_min != Vector2.ZERO:
-			if not is_compact:
-				ctrl.custom_minimum_size = base_min
-			elif String(ctrl.name) == "Stage3DWindowSpacer":
-				ctrl.custom_minimum_size = Vector2(
-					round(base_min.x * w_scale),
-					maxf(28.0, round(base_min.y * h_scale * 0.45))
-				)
+		var c: Control = node as Control
+		if is_equal_approx(c.anchor_left, 0.0) and is_equal_approx(c.anchor_top, 0.0) and is_equal_approx(c.anchor_right, 1.0) and is_equal_approx(c.anchor_bottom, 1.0) and is_equal_approx(c.offset_left, 0.0) and is_equal_approx(c.offset_top, 0.0) and c.offset_right < -1.0 and c.offset_bottom < -1.0:
+			c.offset_right = 0.0; c.offset_bottom = 0.0
+		if c.has_theme_font_size_override("font_size"):
+			var bfs: int = int(_meta(c, META_BASE_FONT_SIZE, c.get_theme_font_size("font_size")))
+			c.add_theme_font_size_override("font_size", bfs if not compact else _scaled_px(bfs, fs_s, 11))
+		if c is RichTextLabel and c.has_theme_font_size_override("normal_font_size"):
+			var brtl: int = int(_meta(c, META_BASE_RTL_FONT_SIZE, c.get_theme_font_size("normal_font_size")))
+			c.add_theme_font_size_override("normal_font_size", brtl if not compact else _scaled_px(brtl, fs_s, 12))
+		if c is BoxContainer and c.has_theme_constant_override("separation"):
+			var bsep: int = int(_meta(c, META_BASE_SEP, c.get_theme_constant("separation")))
+			c.add_theme_constant_override("separation", bsep if not compact else _scaled_px(bsep, (ws if c is HBoxContainer else hs) * 0.72, 2))
+		if c is MarginContainer and (c.has_theme_constant_override("margin_left") or c.has_theme_constant_override("margin_right") or c.has_theme_constant_override("margin_top") or c.has_theme_constant_override("margin_bottom")):
+			var bm: PackedInt32Array = _meta(c, META_BASE_MARGINS, PackedInt32Array([c.get_theme_constant("margin_left"), c.get_theme_constant("margin_right"), c.get_theme_constant("margin_top"), c.get_theme_constant("margin_bottom")])) as PackedInt32Array
+			c.add_theme_constant_override("margin_left", bm[0] if not compact else _scaled_px(bm[0], ws * 0.85, 6))
+			c.add_theme_constant_override("margin_right", bm[1] if not compact else _scaled_px(bm[1], ws * 0.85, 6))
+			c.add_theme_constant_override("margin_top", bm[2] if not compact else _scaled_px(bm[2], hs * 0.75, 4))
+			c.add_theme_constant_override("margin_bottom", bm[3] if not compact else _scaled_px(bm[3], hs * 0.75, 4))
+		if c is PanelContainer and c.has_theme_stylebox_override("panel") and c.get_theme_stylebox("panel") is StyleBoxFlat:
+			var fl: StyleBoxFlat = c.get_theme_stylebox("panel") as StyleBoxFlat
+			var bsb: PackedFloat32Array = _meta(c, META_BASE_SB_MARGINS, PackedFloat32Array([fl.content_margin_left, fl.content_margin_right, fl.content_margin_top, fl.content_margin_bottom])) as PackedFloat32Array
+			var pf: float = sp_s * 0.80
+			fl.content_margin_left = bsb[0] if not compact else maxf(4.0, round(bsb[0] * pf))
+			fl.content_margin_right = bsb[1] if not compact else maxf(4.0, round(bsb[1] * pf))
+			fl.content_margin_top = bsb[2] if not compact else maxf(3.0, round(bsb[2] * pf))
+			fl.content_margin_bottom = bsb[3] if not compact else maxf(3.0, round(bsb[3] * pf))
+		var bmin: Vector2 = _meta(c, META_BASE_MIN_SIZE, c.custom_minimum_size) as Vector2
+		if bmin != Vector2.ZERO:
+			if not compact: c.custom_minimum_size = bmin
+			elif String(c.name) == "Stage3DWindowSpacer": c.custom_minimum_size = Vector2(round(bmin.x * ws), maxf(28.0, round(bmin.y * hs * 0.45)))
 			else:
-				var min_x_factor: float = w_scale * 0.92 if (ctrl is Button) else space_scale
-				var min_y_factor: float = h_scale * 0.84
-				ctrl.custom_minimum_size = Vector2(
-					round(base_min.x * min_x_factor) if base_min.x > 0.0 else 0.0,
-					round(base_min.y * min_y_factor) if base_min.y > 0.0 else 0.0
-				)
-			if ctrl is StampBadge:
-				ctrl.pivot_offset = ctrl.custom_minimum_size * 0.5
-
-		# 6. Scale centered overlay panel offsets (e.g., BattleOverlayView modal panels)
-		if ctrl is PanelContainer and is_equal_approx(ctrl.anchor_left, 0.5) and is_equal_approx(ctrl.anchor_right, 0.5) and is_equal_approx(ctrl.anchor_top, 0.5) and is_equal_approx(ctrl.anchor_bottom, 0.5):
-			var base_off: PackedFloat32Array = _get_or_store_offsets_meta(ctrl)
-			ctrl.offset_left = base_off[0] if not is_compact else round(base_off[0] * typo_scale)
-			ctrl.offset_right = base_off[1] if not is_compact else round(base_off[1] * typo_scale)
-			ctrl.offset_top = base_off[2] if not is_compact else round(base_off[2] * typo_scale)
-			ctrl.offset_bottom = base_off[3] if not is_compact else round(base_off[3] * typo_scale)
-
-		# 7. Guard expandable single-line Labels inside HBoxContainers from overflowing horizontally on compact viewports
-		if ctrl is Label:
-			var lbl: Label = ctrl as Label
-			var base_wrap: PackedInt32Array = _get_or_store_label_wrap_meta(lbl)
-			if not is_compact:
-				lbl.autowrap_mode = base_wrap[0] as TextServer.AutowrapMode
-				lbl.text_overrun_behavior = base_wrap[1] as TextServer.OverrunBehavior
-				lbl.clip_text = (base_wrap[2] != 0)
-			elif base_wrap[0] == int(TextServer.AUTOWRAP_OFF):
-				var parent_node: Node = lbl.get_parent()
-				if parent_node is HBoxContainer and (lbl.size_flags_horizontal & Control.SIZE_EXPAND_FILL) != 0:
-					lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-					lbl.clip_text = true
-				elif parent_node is VBoxContainer:
-					lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				var xf: float = ws * 0.92 if (c is Button) else sp_s
+				c.custom_minimum_size = Vector2(round(bmin.x * xf) if bmin.x > 0.0 else 0.0, round(bmin.y * hs * 0.84) if bmin.y > 0.0 else 0.0)
+			if c is StampBadge: c.pivot_offset = c.custom_minimum_size * 0.5
+		if c is PanelContainer and is_equal_approx(c.anchor_left, 0.5) and is_equal_approx(c.anchor_right, 0.5) and is_equal_approx(c.anchor_top, 0.5) and is_equal_approx(c.anchor_bottom, 0.5):
+			var boff: PackedFloat32Array = _meta(c, META_BASE_OFFSETS, PackedFloat32Array([c.offset_left, c.offset_right, c.offset_top, c.offset_bottom])) as PackedFloat32Array
+			c.offset_left = boff[0] if not compact else round(boff[0] * typo_s)
+			c.offset_right = boff[1] if not compact else round(boff[1] * typo_s)
+			c.offset_top = boff[2] if not compact else round(boff[2] * typo_s)
+			c.offset_bottom = boff[3] if not compact else round(boff[3] * typo_s)
+		if c is Label:
+			var l: Label = c as Label
+			var bw: PackedInt32Array = _meta(l, META_BASE_LABEL_WRAP, PackedInt32Array([int(l.autowrap_mode), int(l.text_overrun_behavior), 1 if l.clip_text else 0])) as PackedInt32Array
+			if not compact:
+				l.autowrap_mode = bw[0] as TextServer.AutowrapMode; l.text_overrun_behavior = bw[1] as TextServer.OverrunBehavior; l.clip_text = (bw[2] != 0)
+			elif bw[0] == int(TextServer.AUTOWRAP_OFF):
+				var p: Node = l.get_parent()
+				if p is HBoxContainer and (l.size_flags_horizontal & Control.SIZE_EXPAND_FILL) != 0:
+					l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS; l.clip_text = true
+				elif p is VBoxContainer:
+					l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	for ch: Node in node.get_children():
-		_apply_responsive_metrics_recursive(ch, typo_scale, w_scale, h_scale)
-
+		_apply_responsive_metrics_recursive(ch, typo_s, ws, hs)
 
 static func _resolve_primary_font(bold: bool) -> Font:
-	var sys_fallback: SystemFont = _build_system_cjk_font(bold)
-	var sc_paths: Array[String] = NOTO_SC_BOLD_PATHS if bold else NOTO_SC_REGULAR_PATHS
-	var jp_paths: Array[String] = NOTO_JP_BOLD_PATHS if bold else NOTO_JP_REGULAR_PATHS
-
-	var sc_font: Font = _try_load_first_font(sc_paths)
-	var jp_font: Font = _try_load_first_font(jp_paths)
-
-	# Fall back to bundled regular + embolden if bold drop-in is not provided separately
-	if bold and sc_font == null and jp_font == null:
-		var reg_sc: Font = _try_load_first_font(NOTO_SC_REGULAR_PATHS)
-		var reg_jp: Font = _try_load_first_font(NOTO_JP_REGULAR_PATHS)
-		if reg_sc != null or reg_jp != null:
-			var base_reg: Font = _compose_bundled_chain(reg_sc, reg_jp, _build_system_cjk_font(false))
+	var sys_fb: SystemFont = _build_system_cjk_font(bold)
+	var sc_f: Font = _try_load_first_font(NOTO_SC_BOLD_PATHS if bold else NOTO_SC_REGULAR_PATHS)
+	var jp_f: Font = _try_load_first_font(NOTO_JP_BOLD_PATHS if bold else NOTO_JP_REGULAR_PATHS)
+	if bold and sc_f == null and jp_f == null:
+		var rsc: Font = _try_load_first_font(NOTO_SC_REGULAR_PATHS)
+		var rjp: Font = _try_load_first_font(NOTO_JP_REGULAR_PATHS)
+		if rsc != null or rjp != null:
 			var fv: FontVariation = FontVariation.new()
-			fv.base_font = base_reg
+			fv.base_font = _compose_bundled_chain(rsc, rjp, _build_system_cjk_font(false))
 			fv.variation_embolden = 0.35
 			return fv
-		return sys_fallback
+		return sys_fb
+	return _compose_bundled_chain(sc_f, jp_f, sys_fb) if (sc_f != null or jp_f != null) else sys_fb
 
-	if sc_font != null or jp_font != null:
-		return _compose_bundled_chain(sc_font, jp_font, sys_fallback)
-
-	return sys_fallback
-
-
-static func _compose_bundled_chain(sc_font: Font, jp_font: Font, sys_fallback: SystemFont) -> Font:
-	var primary: Font = sc_font if sc_font != null else jp_font
-	var fallbacks: Array[Font] = []
-	if sc_font != null and jp_font != null:
-		fallbacks.append(jp_font)
-	fallbacks.append(sys_fallback)
-	# Wrap in lightweight FontVariation to avoid duplicating multi-MB CJK FontFile buffers
+static func _compose_bundled_chain(sc_f: Font, jp_f: Font, sys_fb: SystemFont) -> Font:
+	var fbs: Array[Font] = []
+	if sc_f != null and jp_f != null: fbs.append(jp_f)
+	fbs.append(sys_fb)
 	var fv: FontVariation = FontVariation.new()
-	fv.base_font = primary
-	fv.fallbacks = fallbacks
+	fv.base_font = sc_f if sc_f != null else jp_f
+	fv.fallbacks = fbs
 	return fv
 
-
 static func _build_system_cjk_font(bold: bool) -> SystemFont:
-	var sys_font: SystemFont = SystemFont.new()
-	sys_font.font_names = PackedStringArray(SYSTEM_CJK_FALLBACK_NAMES)
-	sys_font.allow_system_fallback = true
-	sys_font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-	sys_font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
-	sys_font.hinting = TextServer.HINTING_LIGHT
-	sys_font.font_weight = 700 if bold else 400
-	return sys_font
-
+	var sf: SystemFont = SystemFont.new()
+	sf.font_names = PackedStringArray(SYSTEM_CJK_FALLBACK_NAMES)
+	sf.allow_system_fallback = true
+	sf.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+	sf.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
+	sf.hinting = TextServer.HINTING_LIGHT
+	sf.font_weight = 700 if bold else 400
+	return sf
 
 static func _try_load_first_font(paths: Array[String]) -> Font:
 	for p: String in paths:
 		if ResourceLoader.exists(p):
 			var res: Resource = ResourceLoader.load(p)
-			if res is Font:
-				return res as Font
+			if res is Font: return res as Font
 		if FileAccess.file_exists(p):
 			var ff: FontFile = FontFile.new()
-			var err: Error = ff.load_dynamic_font(p)
-			if err == OK:
+			if ff.load_dynamic_font(p) == OK:
 				ff.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
 				ff.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
 				ff.hinting = TextServer.HINTING_LIGHT
 				return ff
 	return null
 
-
-static func _make_flat_box(
-	bg_color: Color,
-	border_color: Color,
-	border_w: int,
-	radius: int,
-	pad_x: int,
-	pad_y: int
-) -> StyleBoxFlat:
+static func _make_flat_box(bg: Color, border: Color, bw: int, radius: int, px: int, py: int) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = bg_color
-	sb.border_color = border_color
-	sb.set_border_width_all(border_w)
-	sb.set_corner_radius_all(radius)
-	sb.content_margin_left = float(pad_x)
-	sb.content_margin_right = float(pad_x)
-	sb.content_margin_top = float(pad_y)
-	sb.content_margin_bottom = float(pad_y)
+	sb.bg_color = bg; sb.border_color = border
+	sb.set_border_width_all(bw); sb.set_corner_radius_all(radius)
+	sb.content_margin_left = float(px); sb.content_margin_right = float(px)
+	sb.content_margin_top = float(py); sb.content_margin_bottom = float(py)
 	return sb
-
 
 static func _scaled_px(base_px: int, factor: float, min_px: int) -> int:
 	return maxi(min_px, int(round(float(base_px) * factor)))
 
-
-static func _get_or_store_int_meta(node: Node, key: StringName, current_val: int) -> int:
-	if node.has_meta(key):
-		return int(node.get_meta(key))
-	node.set_meta(key, current_val)
-	return current_val
-
-
-static func _get_or_store_vec2_meta(node: Node, key: StringName, current_val: Vector2) -> Vector2:
-	if node.has_meta(key):
-		return node.get_meta(key) as Vector2
-	node.set_meta(key, current_val)
-	return current_val
-
-
-static func _get_or_store_margins_meta(ctrl: Control) -> PackedInt32Array:
-	if ctrl.has_meta(META_BASE_MARGINS):
-		return ctrl.get_meta(META_BASE_MARGINS) as PackedInt32Array
-	var arr: PackedInt32Array = PackedInt32Array([
-		ctrl.get_theme_constant("margin_left"),
-		ctrl.get_theme_constant("margin_right"),
-		ctrl.get_theme_constant("margin_top"),
-		ctrl.get_theme_constant("margin_bottom")
-	])
-	ctrl.set_meta(META_BASE_MARGINS, arr)
-	return arr
-
-
-static func _get_or_store_sb_margins_meta(ctrl: Control, flat: StyleBoxFlat) -> PackedFloat32Array:
-	if ctrl.has_meta(META_BASE_SB_MARGINS):
-		return ctrl.get_meta(META_BASE_SB_MARGINS) as PackedFloat32Array
-	var arr: PackedFloat32Array = PackedFloat32Array([
-		flat.content_margin_left,
-		flat.content_margin_right,
-		flat.content_margin_top,
-		flat.content_margin_bottom
-	])
-	ctrl.set_meta(META_BASE_SB_MARGINS, arr)
-	return arr
-
-
-static func _get_or_store_offsets_meta(ctrl: Control) -> PackedFloat32Array:
-	if ctrl.has_meta(META_BASE_OFFSETS):
-		return ctrl.get_meta(META_BASE_OFFSETS) as PackedFloat32Array
-	var arr: PackedFloat32Array = PackedFloat32Array([
-		ctrl.offset_left,
-		ctrl.offset_right,
-		ctrl.offset_top,
-		ctrl.offset_bottom
-	])
-	ctrl.set_meta(META_BASE_OFFSETS, arr)
-	return arr
-
-
-static func _get_or_store_label_wrap_meta(lbl: Label) -> PackedInt32Array:
-	if lbl.has_meta(META_BASE_LABEL_WRAP):
-		return lbl.get_meta(META_BASE_LABEL_WRAP) as PackedInt32Array
-	var arr: PackedInt32Array = PackedInt32Array([
-		int(lbl.autowrap_mode),
-		int(lbl.text_overrun_behavior),
-		1 if lbl.clip_text else 0
-	])
-	lbl.set_meta(META_BASE_LABEL_WRAP, arr)
-	return arr
+static func _meta(node: Node, key: StringName, fallback: Variant) -> Variant:
+	if node.has_meta(key): return node.get_meta(key)
+	node.set_meta(key, fallback)
+	return fallback

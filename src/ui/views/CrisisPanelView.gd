@@ -12,7 +12,6 @@ var lbl_crisis_desc: Label = null
 var lbl_feedback: Label = null
 var btn_reroll: Button = null
 var btn_start_battle: Button = null
-
 var _built: bool = false
 
 
@@ -44,16 +43,13 @@ func _ensure_built() -> void:
 	crisis_box.add_child(cb_vbox)
 
 	lbl_crisis_title = UiStyleHelper.make_label(21, Color("#FEE2E2"))
-	lbl_crisis_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl_crisis_target = UiStyleHelper.make_label(26, Color("#FBBF24"))
 	lbl_crisis_boss_shield = UiStyleHelper.make_label(17, Color("#F59E0B"))
-	lbl_crisis_boss_shield.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl_crisis_desc = UiStyleHelper.make_label(18, Color("#FECACA"))
-	lbl_crisis_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	cb_vbox.add_child(lbl_crisis_title)
-	cb_vbox.add_child(lbl_crisis_target)
-	cb_vbox.add_child(lbl_crisis_boss_shield)
-	cb_vbox.add_child(lbl_crisis_desc)
+	for lbl: Label in [lbl_crisis_title, lbl_crisis_target, lbl_crisis_boss_shield, lbl_crisis_desc]:
+		if lbl != lbl_crisis_target:
+			lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cb_vbox.add_child(lbl)
 
 	var fb_box: PanelContainer = UiStyleHelper.make_panel(Color("#0F172A"), Color("#334155"), 1, 8)
 	fb_box.custom_minimum_size = Vector2(0, 66)
@@ -77,8 +73,8 @@ func _ensure_built() -> void:
 
 func refresh(state: GameState, feedback_message: String, feedback_color: Color) -> void:
 	_ensure_built()
-	lbl_crisis_header.text = tr("CRISIS_HEADER")
 	var enc: Dictionary = state.current_encounter
+	lbl_crisis_header.text = tr("CRISIS_HEADER")
 	lbl_crisis_title.text = tr(String(enc.get("title_key", "")))
 	lbl_crisis_target.text = tr("CRISIS_TARGET").format({"val": int(enc.get("target_score", 12))})
 	var boss_sh: int = int(enc.get("boss_rule_shields", 0))
@@ -86,12 +82,10 @@ func refresh(state: GameState, feedback_message: String, feedback_color: Color) 
 	if boss_sh > 0:
 		lbl_crisis_boss_shield.text = tr("CRISIS_BOSS_SHIELD").format({"val": boss_sh})
 	lbl_crisis_desc.text = tr(String(enc.get("desc_key", "")))
-
 	lbl_feedback.text = feedback_message
 	lbl_feedback.add_theme_color_override("font_color", feedback_color)
-
+	var can_act: bool = state.phase == GameState.Phase.SHOP_AND_ARRANGE
 	btn_reroll.text = tr("BTN_REROLL").format({"cost": GameState.REROLL_COST})
-	btn_reroll.disabled = (state.phase != GameState.Phase.SHOP_AND_ARRANGE) or (state.budget < GameState.REROLL_COST)
-
+	btn_reroll.disabled = (not can_act) or (state.budget < GameState.REROLL_COST)
 	btn_start_battle.text = tr("BTN_START_BATTLE")
-	btn_start_battle.disabled = (state.phase != GameState.Phase.SHOP_AND_ARRANGE)
+	btn_start_battle.disabled = not can_act

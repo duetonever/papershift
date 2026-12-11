@@ -60,61 +60,25 @@ func _ensure_built() -> void:
 	lbl_budget = UiStyleHelper.make_label(22, Color("#4ADE80"))
 	lbl_rep = UiStyleHelper.make_label(22, Color("#F87171"))
 	lbl_stamps = UiStyleHelper.make_label(22, Color("#FBBF24"))
-	lbl_day.mouse_filter = Control.MOUSE_FILTER_PASS
-	lbl_budget.mouse_filter = Control.MOUSE_FILTER_PASS
-	lbl_rep.mouse_filter = Control.MOUSE_FILTER_PASS
-	lbl_stamps.mouse_filter = Control.MOUSE_FILTER_PASS
-
-	_day_stat_box = UiStyleHelper.make_icon_stat("day", lbl_day, Color("#F8FAFC"))
-	_budget_stat_box = UiStyleHelper.make_icon_stat("budget", lbl_budget, Color("#4ADE80"))
-	_rep_stat_box = UiStyleHelper.make_icon_stat("rep", lbl_rep, Color("#F87171"))
-	_stamp_stat_box = UiStyleHelper.make_icon_stat("stamp", lbl_stamps, Color("#FBBF24"))
-	_day_stat_box.mouse_filter = Control.MOUSE_FILTER_PASS
-	_budget_stat_box.mouse_filter = Control.MOUSE_FILTER_PASS
-	_rep_stat_box.mouse_filter = Control.MOUSE_FILTER_PASS
-	_stamp_stat_box.mouse_filter = Control.MOUSE_FILTER_PASS
-	status_row.add_child(_day_stat_box)
-	status_row.add_child(_budget_stat_box)
-	status_row.add_child(_rep_stat_box)
-	status_row.add_child(_stamp_stat_box)
+	_day_stat_box = _add_stat("day", lbl_day, Color("#F8FAFC"))
+	_budget_stat_box = _add_stat("budget", lbl_budget, Color("#4ADE80"))
+	_rep_stat_box = _add_stat("rep", lbl_rep, Color("#F87171"))
+	_stamp_stat_box = _add_stat("stamp", lbl_stamps, Color("#FBBF24"))
 
 	var spacer: Control = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status_row.add_child(spacer)
 
 	for loc_pair: Array in [["中", "zh_CN"], ["EN", "en"], ["日", "ja"]]:
-		var lb: Button = Button.new()
-		lb.text = String(loc_pair[0])
-		lb.custom_minimum_size = Vector2(48, 36)
 		var loc_code: String = String(loc_pair[1])
-		lb.pressed.connect(func() -> void: language_selected.emit(loc_code))
-		status_row.add_child(lb)
+		var lb: Button = _add_bar_btn(48, func() -> void: language_selected.emit(loc_code))
+		lb.text = String(loc_pair[0])
 
-	btn_mute = Button.new()
-	btn_mute.custom_minimum_size = Vector2(88, 36)
-	btn_mute.pressed.connect(func() -> void: mute_toggled.emit())
-	status_row.add_child(btn_mute)
-
-	btn_codex = Button.new()
-	btn_codex.name = "BtnCodex"
-	btn_codex.custom_minimum_size = Vector2(96, 36)
-	btn_codex.pressed.connect(toggle_codex)
-	status_row.add_child(btn_codex)
-
-	btn_guide = Button.new()
-	btn_guide.custom_minimum_size = Vector2(102, 36)
-	btn_guide.pressed.connect(func() -> void: guide_requested.emit())
-	status_row.add_child(btn_guide)
-
-	btn_save = Button.new()
-	btn_save.custom_minimum_size = Vector2(72, 36)
-	btn_save.pressed.connect(func() -> void: save_requested.emit())
-	status_row.add_child(btn_save)
-
-	btn_load = Button.new()
-	btn_load.custom_minimum_size = Vector2(72, 36)
-	btn_load.pressed.connect(func() -> void: load_requested.emit())
-	status_row.add_child(btn_load)
+	btn_mute = _add_bar_btn(88, func() -> void: mute_toggled.emit())
+	btn_codex = _add_bar_btn(96, toggle_codex, "BtnCodex")
+	btn_guide = _add_bar_btn(102, func() -> void: guide_requested.emit())
+	btn_save = _add_bar_btn(72, func() -> void: save_requested.emit())
+	btn_load = _add_bar_btn(72, func() -> void: load_requested.emit())
 
 	_rule_strip = UiStyleHelper.make_panel(Color("#292524"), Color("#D97706"), 2, 6)
 	_rule_strip.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -124,7 +88,6 @@ func _ensure_built() -> void:
 	lbl_rules.mouse_filter = Control.MOUSE_FILTER_PASS
 	_rule_strip.add_child(lbl_rules)
 
-	# Isolated CanvasLayer for Directive Quick-Reference Popup (zero layout impact; never blocks 2D gameplay when closed)
 	_codex_layer = CanvasLayer.new()
 	_codex_layer.name = "CodexOverlayLayer"
 	_codex_layer.layer = 15
@@ -152,10 +115,26 @@ func _ensure_built() -> void:
 	_codex_backdrop.add_child(codex_popup)
 
 
+func _add_stat(icon_key: String, lbl: Label, tint: Color) -> HBoxContainer:
+	lbl.mouse_filter = Control.MOUSE_FILTER_PASS
+	var box: HBoxContainer = UiStyleHelper.make_icon_stat(icon_key, lbl, tint)
+	box.mouse_filter = Control.MOUSE_FILTER_PASS
+	status_row.add_child(box)
+	return box
+
+
+func _add_bar_btn(min_w: int, cb: Callable, node_name: String = "") -> Button:
+	var btn: Button = Button.new()
+	if node_name != "":
+		btn.name = node_name
+	btn.custom_minimum_size = Vector2(min_w, 36)
+	btn.pressed.connect(cb)
+	status_row.add_child(btn)
+	return btn
+
+
 func _on_codex_backdrop_input(ev: InputEvent) -> void:
-	if not _codex_visible:
-		return
-	if ev is InputEventMouseButton:
+	if _codex_visible and ev is InputEventMouseButton:
 		var mb: InputEventMouseButton = ev as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			set_codex_visible(false)
@@ -193,21 +172,16 @@ func refresh(state: GameState, is_muted: bool) -> void:
 	lbl_rep.text = tr("TOP_REP").format({"val": state.reputation, "max": GameState.MAX_REPUTATION})
 	lbl_stamps.text = tr("TOP_STAMPS").format({"val": state.reject_stamps_left, "max": state.reject_stamps_max})
 
-	var day_tip: String = tr("TIP_TOP_DAY")
-	var budget_tip: String = tr("TIP_TOP_BUDGET")
-	var rep_tip: String = tr("TIP_TOP_REP")
-	var stamps_tip: String = tr("TIP_TOP_STAMPS")
-	var rules_tip: String = tr("TIP_TOP_RULES")
-	lbl_day.tooltip_text = day_tip
-	_day_stat_box.tooltip_text = day_tip
-	lbl_budget.tooltip_text = budget_tip
-	_budget_stat_box.tooltip_text = budget_tip
-	lbl_rep.tooltip_text = rep_tip
-	_rep_stat_box.tooltip_text = rep_tip
-	lbl_stamps.tooltip_text = stamps_tip
-	_stamp_stat_box.tooltip_text = stamps_tip
-	lbl_rules.tooltip_text = rules_tip
-	_rule_strip.tooltip_text = rules_tip
+	for pair: Array in [
+		[lbl_day, _day_stat_box, "TIP_TOP_DAY"],
+		[lbl_budget, _budget_stat_box, "TIP_TOP_BUDGET"],
+		[lbl_rep, _rep_stat_box, "TIP_TOP_REP"],
+		[lbl_stamps, _stamp_stat_box, "TIP_TOP_STAMPS"],
+		[lbl_rules, _rule_strip, "TIP_TOP_RULES"],
+	]:
+		var tip: String = tr(String(pair[2]))
+		(pair[0] as Control).tooltip_text = tip
+		(pair[1] as Control).tooltip_text = tip
 
 	btn_save.text = tr("BTN_SAVE")
 	btn_save.disabled = (state.phase == GameState.Phase.BATTLE_SIMULATION)
@@ -222,8 +196,7 @@ func refresh(state: GameState, is_muted: bool) -> void:
 	else:
 		var rule_texts: Array[String] = []
 		for i: int in range(state.active_rules.size()):
-			var r_key: String = String(state.active_rules[i].get("desc_key", ""))
-			rule_texts.append("[%d] %s" % [i + 1, tr(r_key)])
+			rule_texts.append("[%d] %s" % [i + 1, tr(String(state.active_rules[i].get("desc_key", "")))])
 		lbl_rules.text = tr("TOP_RULES_LABEL") + "  " + "   ".join(rule_texts)
 
 	if state.phase == GameState.Phase.BATTLE_SIMULATION and _codex_visible:
