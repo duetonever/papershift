@@ -1,152 +1,84 @@
 class_name LocalPlatformBackend
 extends PlatformBackend
 
-## Local fallback backend for itch.io WebGL2, offline Desktop, and headless tests.
-## Zero native plugin dependencies; stores cloud-slot mirrors inside a sandboxed user:// directory.
-
 const DEFAULT_STORAGE_DIR: String = "user://platform_local_cloud"
 
 var _initialized: bool = false
 var _storage_dir: String = DEFAULT_STORAGE_DIR
 var _achievements: Dictionary = {}
-var _pending_store: bool = false
-
 
 func _init(storage_dir: String = DEFAULT_STORAGE_DIR) -> void:
 	if storage_dir.strip_edges() != "":
 		_storage_dir = storage_dir.strip_edges().trim_suffix("/")
 
-
-func get_backend_id() -> String:
-	return "local"
-
-
-func is_available() -> bool:
-	return true
-
-
-func is_initialized() -> bool:
-	return _initialized
-
-
-func is_cloud_enabled() -> bool:
-	return _initialized
-
+func get_backend_id() -> String: return "local"
+func is_available() -> bool: return true
+func is_initialized() -> bool: return _initialized
+func is_cloud_enabled() -> bool: return _initialized
 
 func initialize(_app_id: int = 0) -> Dictionary:
 	_initialized = true
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_storage_dir))
-	return {
-		"ok": true,
-		"backend": get_backend_id(),
-		"code": "OK"
-	}
-
+	return {"ok": true, "backend": "local", "code": "OK"}
 
 func shutdown() -> void:
 	_initialized = false
-	_pending_store = false
-
-
-func run_callbacks() -> void:
-	pass
-
 
 func unlock_achievement(api_name: String) -> bool:
-	var key: String = api_name.strip_edges()
-	if not _initialized or key == "":
-		return false
-	_achievements[key] = true
-	_pending_store = true
+	var k: String = api_name.strip_edges()
+	if not _initialized or k == "": return false
+	_achievements[k] = true
 	return true
-
 
 func is_achievement_unlocked(api_name: String) -> bool:
-	var key: String = api_name.strip_edges()
-	if not _initialized or key == "":
-		return false
-	return bool(_achievements.get(key, false))
-
+	var k: String = api_name.strip_edges()
+	return _initialized and k != "" and bool(_achievements.get(k, false))
 
 func clear_achievement(api_name: String) -> bool:
-	var key: String = api_name.strip_edges()
-	if not _initialized or key == "":
-		return false
-	_achievements.erase(key)
-	_pending_store = true
+	var k: String = api_name.strip_edges()
+	if not _initialized or k == "": return false
+	_achievements.erase(k)
 	return true
-
 
 func store_stats() -> bool:
-	if not _initialized:
-		return false
-	_pending_store = false
-	return true
+	return _initialized
 
-
-func _resolve_safe_path(filename: String) -> String:
-	var clean: String = filename.strip_edges()
-	if clean == "" or clean == "." or clean.contains("..") or clean.contains("/") or clean.contains("\\"):
-		return ""
-	return _storage_dir + "/" + clean
-
+func _safe_path(filename: String, must_exist: bool = false) -> String:
+	if not _initialized or not is_safe_filename(filename): return ""
+	var p: String = _storage_dir + "/" + filename.strip_edges()
+	return p if (not must_exist or FileAccess.file_exists(p)) else ""
 
 func write_cloud_file(filename: String, data: PackedByteArray) -> bool:
-	if not _initialized:
-		return false
-	var target: String = _resolve_safe_path(filename)
-	if target == "":
-		return false
+	var p: String = _safe_path(filename)
+	if p == "": return false
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_storage_dir))
-	var file: FileAccess = FileAccess.open(target, FileAccess.WRITE)
-	if file == null:
-		return false
-	file.store_buffer(data)
-	file.close()
+	var f: FileAccess = FileAccess.open(p, FileAccess.WRITE)
+	if f == null: return false
+	f.store_buffer(data)
+	f.close()
 	return true
 
-
 func read_cloud_file(filename: String) -> PackedByteArray:
-	if not _initialized:
-		return PackedByteArray()
-	var target: String = _resolve_safe_path(filename)
-	if target == "" or not FileAccess.file_exists(target):
-		return PackedByteArray()
-	var file: FileAccess = FileAccess.open(target, FileAccess.READ)
-	if file == null:
-		return PackedByteArray()
-	var buf: PackedByteArray = file.get_buffer(file.get_length())
-	file.close()
+	var p: String = _safe_path(filename, true)
+	if p == "": return PackedByteArray()
+	var f: FileAccess = FileAccess.open(p, FileAccess.READ)
+	if f == null: return PackedByteArray()
+	var buf: PackedByteArray = f.get_buffer(f.get_length())
+	f.close()
 	return buf
 
-
 func cloud_file_exists(filename: String) -> bool:
-	if not _initialized:
-		return false
-	var target: String = _resolve_safe_path(filename)
-	if target == "":
-		return false
-	return FileAccess.file_exists(target)
-
+	return _safe_path(filename, true) != ""
 
 func delete_cloud_file(filename: String) -> bool:
-	if not _initialized:
-		return false
-	var target: String = _resolve_safe_path(filename)
-	if target == "" or not FileAccess.file_exists(target):
-		return false
-	return DirAccess.remove_absolute(ProjectSettings.globalize_path(target)) == OK
-
+	var p: String = _safe_path(filename, true)
+	return p != "" and DirAccess.remove_absolute(ProjectSettings.globalize_path(p)) == OK
 
 func get_cloud_file_size(filename: String) -> int:
-	if not _initialized:
-		return 0
-	var target: String = _resolve_safe_path(filename)
-	if target == "" or not FileAccess.file_exists(target):
-		return 0
-	var file: FileAccess = FileAccess.open(target, FileAccess.READ)
-	if file == null:
-		return 0
-	var size: int = int(file.get_length())
-	file.close()
-	return size
+	var p: String = _safe_path(filename, true)
+	if p == "": return 0
+	var f: FileAccess = FileAccess.open(p, FileAccess.READ)
+	if f == null: return 0
+	var sz: int = int(f.get_length())
+	f.close()
+	return sz

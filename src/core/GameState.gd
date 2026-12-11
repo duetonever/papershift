@@ -1,14 +1,7 @@
 class_name GameState
 extends RefCounted
 
-enum Phase {
-	DAY_BRIEFING,
-	SHOP_AND_ARRANGE,
-	BATTLE_SIMULATION,
-	DAY_SUMMARY,
-	GAME_OVER,
-	VICTORY
-}
+enum Phase {DAY_BRIEFING, SHOP_AND_ARRANGE, BATTLE_SIMULATION, DAY_SUMMARY, GAME_OVER, VICTORY}
 
 const SAVE_SCHEMA_VERSION: int = 1
 const SLOT_COUNT: int = 5
@@ -57,9 +50,7 @@ func start_new_run(data: DataLoader, seed_val: int = 0, run_max_days: int = 8) -
 
 func _begin_day() -> void:
 	rerolls_today = 0
-	var syn_counts: Dictionary = get_active_synergies()
-	var archive_bonus: int = 1 if int(syn_counts.get("ARCHIVE", 0)) >= 4 else 0
-	reject_stamps_max = BASE_REJECT_STAMPS + archive_bonus
+	reject_stamps_max = BASE_REJECT_STAMPS + (1 if int(get_active_synergies().get("ARCHIVE", 0)) >= 4 else 0)
 	reject_stamps_left = reject_stamps_max
 	active_rules = ShopGenerator.pick_daily_rules(day, _data, _rng)
 	current_encounter = _data.get_encounter_for_day(day)
@@ -71,10 +62,8 @@ func _begin_day() -> void:
 func _apply_archive_clues() -> void:
 	for offer: Dictionary in shop_offers:
 		offer["clue_field"] = ""
-	var syn_counts: Dictionary = get_active_synergies()
-	if int(syn_counts.get("ARCHIVE", 0)) < 2:
+	if int(get_active_synergies().get("ARCHIVE", 0)) < 2:
 		return
-	# 2-Archive automatically marks 1 suspicious field red per shop refresh.
 	for offer: Dictionary in shop_offers:
 		if bool(offer.get("processed", false)):
 			continue
@@ -96,93 +85,65 @@ func reroll_shop() -> Dictionary:
 	return {"ok": true, "msg_key": ""}
 
 
-func hire_candidate(shop_index: int) -> Dictionary:
+func _validate_offer(shop_index: int) -> String:
 	if phase != Phase.SHOP_AND_ARRANGE:
-		return {"ok": false, "msg_key": "MSG_INVALID_PHASE"}
+		return "MSG_INVALID_PHASE"
 	if shop_index < 0 or shop_index >= shop_offers.size():
-		return {"ok": false, "msg_key": "MSG_INVALID_INDEX"}
+		return "MSG_INVALID_INDEX"
+	return "CARD_SOLD" if bool(shop_offers[shop_index].get("processed", false)) else ""
+
+
+func hire_candidate(shop_index: int) -> Dictionary:
+	var err: String = _validate_offer(shop_index)
+	if err != "":
+		return {"ok": false, "msg_key": err}
 	var offer: Dictionary = shop_offers[shop_index]
-	if bool(offer.get("processed", false)):
-		return {"ok": false, "msg_key": "CARD_SOLD"}
 	var cost: int = int(offer.get("cost", 3))
 	if budget < cost:
 		return {"ok": false, "msg_key": "MSG_NO_BUDGET"}
-
 	var empty_idx: int = _find_first_empty_slot()
 	if empty_idx < 0:
 		return {"ok": false, "msg_key": "MSG_ROSTER_FULL"}
 
 	budget -= cost
 	offer["processed"] = true
-	var hired_unit: Dictionary = offer.duplicate(true)
-	hired_unit.erase("shop_index")
-	hired_unit.erase("processed")
-	hired_unit.erase("clue_field")
-	if not hired_unit.has("coffee_bonus"):
-		hired_unit["coffee_bonus"] = 0
-	slots[empty_idx] = hired_unit
-	# Recompute 2-Archive clue immediately if hiring just activated 2-Archive!
+	var hired: Dictionary = offer.duplicate(true)
+	for k: String in ["shop_index", "processed", "clue_field"]:
+		hired.erase(k)
+	if not hired.has("coffee_bonus"):
+		hired["coffee_bonus"] = 0
+	slots[empty_idx] = hired
 	_apply_archive_clues()
-	return {
-		"ok": true,
-		"slot": empty_idx,
-		"name_key": String(hired_unit.get("name_key", "")),
-		"msg_key": "MSG_HIRED"
-	}
+	return {"ok": true, "slot": empty_idx, "name_key": String(hired.get("name_key", "")), "msg_key": "MSG_HIRED"}
 
 
 func reject_candidate(shop_index: int) -> Dictionary:
-	if phase != Phase.SHOP_AND_ARRANGE:
-		return {"ok": false, "msg_key": "MSG_INVALID_PHASE"}
-	if shop_index < 0 or shop_index >= shop_offers.size():
-		return {"ok": false, "msg_key": "MSG_INVALID_INDEX"}
-	var offer: Dictionary = shop_offers[shop_index]
-	if bool(offer.get("processed", false)):
-		return {"ok": false, "msg_key": "CARD_SOLD"}
+	var err: String = _validate_offer(shop_index)
+	if err != "":
+		return {"ok": false, "msg_key": err}
 	if reject_stamps_left <= 0:
 		return {"ok": false, "msg_key": "MSG_NO_STAMPS"}
 
+	var offer: Dictionary = shop_offers[shop_index]
 	reject_stamps_left -= 1
 	offer["processed"] = true
 
-	var validation: Dictionary = ForgeryValidator.validate_dossier(
-		offer,
-		active_rules,
-		_data.forgery_pools
-	)
-	var is_valid_employee: bool = bool(validation.get("is_valid", true))
+	var validation: Dictionary = ForgeryValidator.validate_dossier(offer, active_rules, _data.forgery_pools)
 	var reasons: Array[String] = []
 	for r: Variant in validation.get("reasons", []):
 		reasons.append(String(r))
 
-	if not is_valid_employee:
+	if not bool(validation.get("is_valid", true)):
 		budget += BOUNTY_REWARD
-		return {
-			"ok": true,
-			"caught_impostor": true,
-			"bounty": BOUNTY_REWARD,
-			"reasons": reasons,
-			"msg_key": "MSG_REJECT_HIT"
-		}
-	else:
-		reputation = maxi(0, reputation - 1)
-		if reputation <= 0:
-			phase = Phase.GAME_OVER
-		return {
-			"ok": true,
-			"caught_impostor": false,
-			"bounty": 0,
-			"reasons": reasons,
-			"msg_key": "MSG_REJECT_MISS"
-		}
+		return {"ok": true, "caught_impostor": true, "bounty": BOUNTY_REWARD, "reasons": reasons, "msg_key": "MSG_REJECT_HIT"}
+	reputation = maxi(0, reputation - 1)
+	if reputation <= 0:
+		phase = Phase.GAME_OVER
+	return {"ok": true, "caught_impostor": false, "bounty": 0, "reasons": reasons, "msg_key": "MSG_REJECT_MISS"}
 
 
 func swap_slots(idx_a: int, idx_b: int) -> bool:
-	if phase != Phase.SHOP_AND_ARRANGE:
-		return false
-	if idx_a < 0 or idx_a >= SLOT_COUNT or idx_b < 0 or idx_b >= SLOT_COUNT:
-		return false
-	if idx_a == idx_b:
+	if phase != Phase.SHOP_AND_ARRANGE or idx_a == idx_b or idx_a < 0 or idx_a >= SLOT_COUNT or idx_b < 0 or idx_b >= SLOT_COUNT:
 		return false
 	var tmp: Dictionary = slots[idx_a]
 	slots[idx_a] = slots[idx_b]
@@ -204,14 +165,7 @@ func fire_unit(slot_idx: int) -> Dictionary:
 func start_battle_simulation() -> Dictionary:
 	if phase != Phase.SHOP_AND_ARRANGE:
 		return {}
-	var sim_seed: int = run_seed + day * 97 + rerolls_today * 13
-	last_battle_result = BattleSimulator.simulate(
-		slots,
-		current_encounter,
-		budget,
-		_data,
-		sim_seed
-	)
+	last_battle_result = BattleSimulator.simulate(slots, current_encounter, budget, _data, run_seed + day * 97 + rerolls_today * 13)
 	for rev_idx: Variant in last_battle_result.get("revealed_slots", []):
 		var i: int = int(rev_idx)
 		if i >= 0 and i < SLOT_COUNT and not slots[i].is_empty():
@@ -223,11 +177,6 @@ func start_battle_simulation() -> Dictionary:
 func finish_battle_playback() -> void:
 	if phase != Phase.BATTLE_SIMULATION:
 		return
-	var b_delta: int = int(last_battle_result.get("budget_delta", 0))
-	var r_delta: int = int(last_battle_result.get("reputation_delta", 0))
-	var victory: bool = bool(last_battle_result.get("victory", false))
-
-	# Persist permanent PANTRY coffee bonuses onto the actual roster units!
 	var coffee_deltas: Array = last_battle_result.get("slot_coffee_deltas", [])
 	for i: int in range(mini(SLOT_COUNT, coffee_deltas.size())):
 		var delta_c: int = int(coffee_deltas[i])
@@ -235,35 +184,28 @@ func finish_battle_playback() -> void:
 			slots[i]["coffee_bonus"] = int(slots[i].get("coffee_bonus", 0)) + delta_c
 			slots[i]["power"] = int(slots[i].get("power", 0)) + delta_c
 
-	budget = maxi(0, budget + b_delta)
-	reputation = maxi(0, reputation + r_delta)
-
+	budget = maxi(0, budget + int(last_battle_result.get("budget_delta", 0)))
+	reputation = maxi(0, reputation + int(last_battle_result.get("reputation_delta", 0)))
+	var victory: bool = bool(last_battle_result.get("victory", false))
 	if victory:
 		budget += PASS_STIPEND
 	else:
 		reputation = maxi(0, reputation - 1)
 		budget += FAIL_EMERGENCY_STIPEND
 
-	if reputation <= 0:
-		phase = Phase.GAME_OVER
-	elif day >= max_days and victory:
-		phase = Phase.VICTORY
-	else:
-		phase = Phase.DAY_SUMMARY
+	phase = Phase.GAME_OVER if reputation <= 0 else (Phase.VICTORY if (day >= max_days and victory) else Phase.DAY_SUMMARY)
 
 
 func advance_to_next_day() -> void:
 	if phase != Phase.DAY_SUMMARY:
 		return
-	var last_won: bool = bool(last_battle_result.get("victory", false))
 	if day >= max_days:
-		if last_won:
+		if bool(last_battle_result.get("victory", false)):
 			phase = Phase.VICTORY
 			return
 		if reputation <= 0:
 			phase = Phase.GAME_OVER
 			return
-		# Failed Final Boss with remaining reputation: stay on final day for a retry!
 		_begin_day()
 		return
 	day += 1
@@ -283,63 +225,51 @@ func _find_first_empty_slot() -> int:
 
 func to_save_dict() -> Dictionary:
 	return {
-		"schema_version": SAVE_SCHEMA_VERSION,
-		"phase": int(phase),
-		"day": day,
-		"max_days": max_days,
-		"budget": budget,
-		"reputation": reputation,
-		"reject_stamps_left": reject_stamps_left,
-		"reject_stamps_max": reject_stamps_max,
-		"rerolls_today": rerolls_today,
-		"run_seed": run_seed,
-		"rng_state": _rng.state,
-		"slots": slots.duplicate(true),
-		"shop_offers": shop_offers.duplicate(true),
-		"active_rules": active_rules.duplicate(true),
-		"current_encounter": current_encounter.duplicate(true),
-		"last_battle_result": last_battle_result.duplicate(true)
+		"schema_version": SAVE_SCHEMA_VERSION, "phase": int(phase), "day": day, "max_days": max_days,
+		"budget": budget, "reputation": reputation, "reject_stamps_left": reject_stamps_left,
+		"reject_stamps_max": reject_stamps_max, "rerolls_today": rerolls_today,
+		"run_seed": run_seed, "rng_state": _rng.state,
+		"slots": slots.duplicate(true), "shop_offers": shop_offers.duplicate(true),
+		"active_rules": active_rules.duplicate(true), "current_encounter": current_encounter.duplicate(true),
+		"last_battle_result": last_battle_result.duplicate(true),
 	}
 
 
-func from_save_dict(save_dict: Dictionary, data: DataLoader) -> bool:
-	if int(save_dict.get("schema_version", 0)) != SAVE_SCHEMA_VERSION:
+func from_save_dict(d: Dictionary, data: DataLoader) -> bool:
+	if int(d.get("schema_version", 0)) != SAVE_SCHEMA_VERSION:
 		return false
 	_data = data
-	phase = int(save_dict.get("phase", int(Phase.SHOP_AND_ARRANGE))) as Phase
-	day = int(save_dict.get("day", 1))
-	max_days = int(save_dict.get("max_days", 8))
-	budget = int(save_dict.get("budget", STARTING_BUDGET))
-	reputation = int(save_dict.get("reputation", MAX_REPUTATION))
-	reject_stamps_left = int(save_dict.get("reject_stamps_left", BASE_REJECT_STAMPS))
-	reject_stamps_max = int(save_dict.get("reject_stamps_max", BASE_REJECT_STAMPS))
-	rerolls_today = int(save_dict.get("rerolls_today", 0))
-	run_seed = int(save_dict.get("run_seed", 1001))
+	phase = int(d.get("phase", int(Phase.SHOP_AND_ARRANGE))) as Phase
+	day = int(d.get("day", 1))
+	max_days = int(d.get("max_days", 8))
+	budget = int(d.get("budget", STARTING_BUDGET))
+	reputation = int(d.get("reputation", MAX_REPUTATION))
+	reject_stamps_left = int(d.get("reject_stamps_left", BASE_REJECT_STAMPS))
+	reject_stamps_max = int(d.get("reject_stamps_max", BASE_REJECT_STAMPS))
+	rerolls_today = int(d.get("rerolls_today", 0))
+	run_seed = int(d.get("run_seed", 1001))
 	_rng.seed = run_seed
-	if save_dict.has("rng_state"):
-		_rng.state = int(save_dict.get("rng_state", 0))
+	if d.has("rng_state"):
+		_rng.state = int(d.get("rng_state", 0))
 
 	slots.clear()
-	var saved_slots: Array = save_dict.get("slots", [])
+	var saved_slots: Array = d.get("slots", [])
 	for i: int in range(SLOT_COUNT):
-		if i < saved_slots.size() and saved_slots[i] is Dictionary:
-			slots.append((saved_slots[i] as Dictionary).duplicate(true))
-		else:
-			slots.append({})
-
-	shop_offers.clear()
-	for o: Variant in save_dict.get("shop_offers", []):
-		if o is Dictionary:
-			shop_offers.append((o as Dictionary).duplicate(true))
-
-	active_rules.clear()
-	for r: Variant in save_dict.get("active_rules", []):
-		if r is Dictionary:
-			active_rules.append((r as Dictionary).duplicate(true))
-
-	current_encounter = (save_dict.get("current_encounter", {}) as Dictionary).duplicate(true)
-	last_battle_result = (save_dict.get("last_battle_result", {}) as Dictionary).duplicate(true)
+		slots.append((saved_slots[i] as Dictionary).duplicate(true) if (i < saved_slots.size() and saved_slots[i] is Dictionary) else {})
+	shop_offers = _dup_dict_array(d.get("shop_offers", []))
+	active_rules = _dup_dict_array(d.get("active_rules", []))
+	current_encounter = (d.get("current_encounter", {}) as Dictionary).duplicate(true)
+	last_battle_result = (d.get("last_battle_result", {}) as Dictionary).duplicate(true)
 	return true
+
+
+static func _dup_dict_array(raw: Variant) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if raw is Array:
+		for item: Variant in raw as Array:
+			if item is Dictionary:
+				out.append((item as Dictionary).duplicate(true))
+	return out
 
 
 func save_to_file(path: String = "user://save_v1.json") -> bool:
@@ -360,6 +290,4 @@ func load_from_file(path: String, data: DataLoader) -> bool:
 	var text: String = file.get_as_text()
 	file.close()
 	var parsed: Variant = JSON.parse_string(text)
-	if not (parsed is Dictionary):
-		return false
-	return from_save_dict(parsed as Dictionary, data)
+	return from_save_dict(parsed as Dictionary, data) if parsed is Dictionary else false

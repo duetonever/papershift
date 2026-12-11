@@ -1,211 +1,112 @@
 class_name SteamPlatformBackend
 extends PlatformBackend
 
-## GodotSteam adapter with zero compile-time dependency on the Steam GDExtension.
-## Uses dynamic Engine.get_singleton("Steam") lookup (or an injected mock Object for tests)
-## so itch.io WebGL2 and standard Godot builds compile and run with zero errors.
-
 const STEAM_SINGLETON_NAME: String = "Steam"
 
 var _steam: Object = null
 var _injected_mock: bool = false
 var _initialized: bool = false
-var _app_id: int = 0
-
 
 func _init(steam_override: Object = null) -> void:
 	if steam_override != null:
 		_steam = steam_override
 		_injected_mock = true
 
-
-func get_backend_id() -> String:
-	return "steam"
-
+func get_backend_id() -> String: return "steam"
+func is_initialized() -> bool: return _initialized
 
 func _resolve_singleton() -> Object:
-	if _steam != null:
-		return _steam
-	if OS.has_feature("web"):
-		return null
-	if Engine.has_singleton(STEAM_SINGLETON_NAME):
+	if _steam != null: return _steam
+	if not OS.has_feature("web") and Engine.has_singleton(STEAM_SINGLETON_NAME):
 		_steam = Engine.get_singleton(STEAM_SINGLETON_NAME)
-		return _steam
-	return null
-
+	return _steam
 
 func is_available() -> bool:
-	if OS.has_feature("web") and not _injected_mock:
-		return false
-	return _resolve_singleton() != null
-
-
-func is_initialized() -> bool:
-	return _initialized
-
+	return (not OS.has_feature("web") or _injected_mock) and _resolve_singleton() != null
 
 func is_cloud_enabled() -> bool:
-	if not _initialized or _steam == null:
-		return false
-	if not _steam.has_method("isCloudEnabledForAccount") or not _steam.has_method("isCloudEnabledForApp"):
-		return false
-	var acc_enabled: bool = bool(_steam.call("isCloudEnabledForAccount"))
-	var app_enabled: bool = bool(_steam.call("isCloudEnabledForApp"))
-	return acc_enabled and app_enabled
+	if not _initialized or _steam == null: return false
+	if not _steam.has_method("isCloudEnabledForAccount") or not _steam.has_method("isCloudEnabledForApp"): return false
+	return bool(_steam.call("isCloudEnabledForAccount")) and bool(_steam.call("isCloudEnabledForApp"))
 
+static func _eval_init_raw(raw: Variant, ok_codes: Array[int]) -> Dictionary:
+	if raw is Dictionary:
+		var st: int = int((raw as Dictionary).get("status", -1))
+		var ok: bool = ok_codes.has(st)
+		return {"ok": ok, "code": "OK" if ok else ("STEAM_STATUS_" + str(st))}
+	if raw is bool:
+		return {"ok": raw as bool, "code": "OK" if (raw as bool) else "STEAM_INIT_FALSE"}
+	return {"ok": false, "code": "STEAM_INIT_FAILED"}
 
 func initialize(app_id: int = 0) -> Dictionary:
+	_initialized = false
 	if OS.has_feature("web") and not _injected_mock:
-		_initialized = false
-		return {"ok": false, "backend": get_backend_id(), "code": "WEB_UNSUPPORTED"}
-
+		return {"ok": false, "backend": "steam", "code": "WEB_UNSUPPORTED"}
 	var api: Object = _resolve_singleton()
 	if api == null:
-		_initialized = false
-		return {"ok": false, "backend": get_backend_id(), "code": "STEAM_SINGLETON_MISSING"}
-
-	_app_id = app_id
-	var init_ok: bool = false
-	var init_code: String = "STEAM_INIT_FAILED"
-
+		return {"ok": false, "backend": "steam", "code": "STEAM_SINGLETON_MISSING"}
+	var parsed: Dictionary = {"ok": false, "code": "STEAM_INIT_METHOD_MISSING"}
 	if api.has_method("steamInitEx"):
 		var raw: Variant = api.call("steamInitEx", app_id) if app_id > 0 else api.call("steamInitEx")
-		if raw is Dictionary:
-			var status_val: int = int((raw as Dictionary).get("status", -1))
-			init_ok = status_val == 0
-			init_code = "OK" if init_ok else ("STEAM_STATUS_" + str(status_val))
-		elif raw is bool:
-			init_ok = raw as bool
-			init_code = "OK" if init_ok else "STEAM_INIT_FALSE"
+		parsed = _eval_init_raw(raw, [0])
 	elif api.has_method("steamInit"):
-		var raw_legacy: Variant = api.call("steamInit")
-		if raw_legacy is Dictionary:
-			var legacy_status: int = int((raw_legacy as Dictionary).get("status", -1))
-			init_ok = legacy_status == 1 or legacy_status == 0
-			init_code = "OK" if init_ok else ("STEAM_STATUS_" + str(legacy_status))
-		elif raw_legacy is bool:
-			init_ok = raw_legacy as bool
-			init_code = "OK" if init_ok else "STEAM_INIT_FALSE"
-	else:
-		init_code = "STEAM_INIT_METHOD_MISSING"
-
-	_initialized = init_ok
+		parsed = _eval_init_raw(api.call("steamInit"), [0, 1])
+	_initialized = bool(parsed["ok"])
 	if _initialized and api.has_method("requestCurrentStats"):
 		api.call("requestCurrentStats")
-
-	return {
-		"ok": _initialized,
-		"backend": get_backend_id(),
-		"code": init_code
-	}
-
+	return {"ok": _initialized, "backend": "steam", "code": String(parsed["code"])}
 
 func shutdown() -> void:
 	if _initialized and _steam != null and _steam.has_method("steamShutdown"):
 		_steam.call("steamShutdown")
 	_initialized = false
 
-
 func run_callbacks() -> void:
 	if _initialized and _steam != null and _steam.has_method("run_callbacks"):
 		_steam.call("run_callbacks")
 
+func _can_ach(method: String, api_name: String) -> bool:
+	return _initialized and _steam != null and api_name.strip_edges() != "" and _steam.has_method(method)
 
 func unlock_achievement(api_name: String) -> bool:
-	var key: String = api_name.strip_edges()
-	if not _initialized or _steam == null or key == "":
-		return false
-	if not _steam.has_method("setAchievement"):
-		return false
-	return bool(_steam.call("setAchievement", key))
-
+	return _can_ach("setAchievement", api_name) and bool(_steam.call("setAchievement", api_name.strip_edges()))
 
 func is_achievement_unlocked(api_name: String) -> bool:
-	var key: String = api_name.strip_edges()
-	if not _initialized or _steam == null or key == "":
-		return false
-	if not _steam.has_method("getAchievement"):
-		return false
-	var raw: Variant = _steam.call("getAchievement", key)
+	if not _can_ach("getAchievement", api_name): return false
+	var raw: Variant = _steam.call("getAchievement", api_name.strip_edges())
 	if raw is Dictionary:
 		var d: Dictionary = raw as Dictionary
 		return bool(d.get("ret", false)) and bool(d.get("achieved", false))
-	if raw is bool:
-		return raw as bool
-	return false
-
+	return raw is bool and (raw as bool)
 
 func clear_achievement(api_name: String) -> bool:
-	var key: String = api_name.strip_edges()
-	if not _initialized or _steam == null or key == "":
-		return false
-	if not _steam.has_method("clearAchievement"):
-		return false
-	return bool(_steam.call("clearAchievement", key))
-
+	return _can_ach("clearAchievement", api_name) and bool(_steam.call("clearAchievement", api_name.strip_edges()))
 
 func store_stats() -> bool:
-	if not _initialized or _steam == null:
-		return false
-	if not _steam.has_method("storeStats"):
-		return false
-	return bool(_steam.call("storeStats"))
+	return _initialized and _steam != null and _steam.has_method("storeStats") and bool(_steam.call("storeStats"))
 
-
-static func _is_safe_filename(filename: String) -> bool:
-	var clean: String = filename.strip_edges()
-	if clean == "" or clean == "." or clean.contains("..") or clean.contains("/") or clean.contains("\\"):
-		return false
-	return true
-
+func _can_cloud(method: String, filename: String) -> bool:
+	return is_cloud_enabled() and is_safe_filename(filename) and _steam.has_method(method)
 
 func write_cloud_file(filename: String, data: PackedByteArray) -> bool:
-	if not is_cloud_enabled() or not _is_safe_filename(filename):
-		return false
-	if not _steam.has_method("fileWrite"):
-		return false
-	return bool(_steam.call("fileWrite", filename.strip_edges(), data, data.size()))
-
+	return _can_cloud("fileWrite", filename) and bool(_steam.call("fileWrite", filename.strip_edges(), data, data.size()))
 
 func read_cloud_file(filename: String) -> PackedByteArray:
-	if not is_cloud_enabled() or not _is_safe_filename(filename):
-		return PackedByteArray()
-	if not _steam.has_method("fileRead"):
-		return PackedByteArray()
+	if not _can_cloud("fileRead", filename): return PackedByteArray()
 	var clean: String = filename.strip_edges()
-	var size: int = get_cloud_file_size(clean)
-	if size <= 0:
-		return PackedByteArray()
-	var raw: Variant = _steam.call("fileRead", clean, size)
+	var sz: int = get_cloud_file_size(clean)
+	if sz <= 0: return PackedByteArray()
+	var raw: Variant = _steam.call("fileRead", clean, sz)
 	if raw is Dictionary:
 		var d: Dictionary = raw as Dictionary
-		if bool(d.get("ret", false)) and d.get("buf", null) is PackedByteArray:
-			return d["buf"] as PackedByteArray
-		return PackedByteArray()
-	if raw is PackedByteArray:
-		return raw as PackedByteArray
-	return PackedByteArray()
-
+		return d["buf"] as PackedByteArray if (bool(d.get("ret", false)) and d.get("buf", null) is PackedByteArray) else PackedByteArray()
+	return raw as PackedByteArray if raw is PackedByteArray else PackedByteArray()
 
 func cloud_file_exists(filename: String) -> bool:
-	if not is_cloud_enabled() or not _is_safe_filename(filename):
-		return false
-	if not _steam.has_method("fileExists"):
-		return false
-	return bool(_steam.call("fileExists", filename.strip_edges()))
-
+	return _can_cloud("fileExists", filename) and bool(_steam.call("fileExists", filename.strip_edges()))
 
 func delete_cloud_file(filename: String) -> bool:
-	if not is_cloud_enabled() or not _is_safe_filename(filename):
-		return false
-	if not _steam.has_method("fileDelete"):
-		return false
-	return bool(_steam.call("fileDelete", filename.strip_edges()))
-
+	return _can_cloud("fileDelete", filename) and bool(_steam.call("fileDelete", filename.strip_edges()))
 
 func get_cloud_file_size(filename: String) -> int:
-	if not is_cloud_enabled() or not _is_safe_filename(filename):
-		return 0
-	if not _steam.has_method("getFileSize"):
-		return 0
-	return maxi(0, int(_steam.call("getFileSize", filename.strip_edges())))
+	return maxi(0, int(_steam.call("getFileSize", filename.strip_edges()))) if _can_cloud("getFileSize", filename) else 0
