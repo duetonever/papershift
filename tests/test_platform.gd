@@ -302,6 +302,13 @@ func _test_meta_profile_monotonic_cloud_merge(_catalog: Array[Dictionary]) -> vo
 	print("[PASS] MetaProfile Cloud Sync & Monotonic Conflict-Free Merge")
 
 
+class MockLegacySteamEmptyDict:
+	extends RefCounted
+
+	func steamInit() -> Dictionary:
+		return {}
+
+
 func _test_path_traversal_and_schema_guards() -> void:
 	var bridge: PlatformBridge = PlatformBridge.new(
 		SteamPlatformBackend.new(),
@@ -309,12 +316,18 @@ func _test_path_traversal_and_schema_guards() -> void:
 	)
 	bridge.initialize(480, true)
 
-	for bad_name: String in ["", "../escape.json", "sub/file.json", "sub\\file.json", "bad name?.json"]:
+	for bad_name: String in ["", ".", "..", "../escape.json", "sub/file.json", "sub\\file.json", "bad name?.json"]:
 		_assert_true(not PlatformBridge.is_valid_slot_name(bad_name), "Rejected unsafe slot name: " + bad_name)
 		var r: Dictionary = bridge.save_json_slot(bad_name, {"schema_version": 1})
 		_assert_true(not bool(r.get("ok", false)), "save_json_slot rejected unsafe slot: " + bad_name)
 
+	# Regression: malformed empty {} from legacy steamInit() must NOT falsely succeed
+	var legacy_be: SteamPlatformBackend = SteamPlatformBackend.new(MockLegacySteamEmptyDict.new())
+	var legacy_res: Dictionary = legacy_be.initialize(480)
+	_assert_true(not bool(legacy_res.get("ok", false)), "Legacy steamInit() empty dict fails cleanly")
+	_assert_true(not legacy_be.is_initialized(), "Legacy empty dict leaves backend uninitialized")
+
 	var bad_schema: Dictionary = bridge.save_json_slot("valid_slot.json", {"schema_version": 99})
 	_assert_true(not bool(bad_schema.get("ok", false)), "save_json_slot rejected invalid schema_version")
 	_assert_true(String(bad_schema.get("code", "")) == "INVALID_SCHEMA", "Error code is INVALID_SCHEMA")
-	print("[PASS] Path-Traversal & Schema v1 Security Guards")
+	print("[PASS] Path-Traversal, Legacy Init & Schema v1 Security Guards")

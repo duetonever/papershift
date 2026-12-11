@@ -87,7 +87,7 @@ static func to_steam_api_name(ach_id: String) -> String:
 
 static func is_valid_slot_name(slot_name: String) -> bool:
 	var clean: String = slot_name.strip_edges()
-	if clean == "" or clean.contains("..") or clean.contains("/") or clean.contains("\\"):
+	if clean == "" or clean == "." or clean.contains("..") or clean.contains("/") or clean.contains("\\"):
 		return false
 	var regex: RegEx = RegEx.new()
 	regex.compile("^[A-Za-z0-9_.-]+$")

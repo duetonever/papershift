@@ -80,7 +80,7 @@ func initialize(app_id: int = 0) -> Dictionary:
 	elif api.has_method("steamInit"):
 		var raw_legacy: Variant = api.call("steamInit")
 		if raw_legacy is Dictionary:
-			var legacy_status: int = int((raw_legacy as Dictionary).get("status", 0))
+			var legacy_status: int = int((raw_legacy as Dictionary).get("status", -1))
 			init_ok = legacy_status == 1 or legacy_status == 0
 			init_code = "OK" if init_ok else ("STEAM_STATUS_" + str(legacy_status))
 		elif raw_legacy is bool:
@@ -154,7 +154,7 @@ func store_stats() -> bool:
 
 static func _is_safe_filename(filename: String) -> bool:
 	var clean: String = filename.strip_edges()
-	if clean == "" or clean.contains("..") or clean.contains("/") or clean.contains("\\"):
+	if clean == "" or clean == "." or clean.contains("..") or clean.contains("/") or clean.contains("\\"):
 		return false
 	return true
 

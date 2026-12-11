@@ -86,7 +86,7 @@ func store_stats() -> bool:
 
 func _resolve_safe_path(filename: String) -> String:
 	var clean: String = filename.strip_edges()
-	if clean == "" or clean.contains("..") or clean.contains("/") or clean.contains("\\"):
+	if clean == "" or clean == "." or clean.contains("..") or clean.contains("/") or clean.contains("\\"):
 		return ""
 	return _storage_dir + "/" + clean
 
