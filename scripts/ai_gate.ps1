@@ -145,6 +145,15 @@ if (Test-Path (Join-Path $ProjectDir "tests\test_ui_layout.gd")) {
     }
 }
 
+if (Test-Path (Join-Path $ProjectDir "tests\test_platform.gd")) {
+    & $GodotConsole --headless --path $ProjectDir --script res://tests/test_platform.gd
+    if ($LASTEXITCODE -ne 0) {
+        Fail-Check "PlatformBridge & GodotSteam adapter tests failed"
+    } else {
+        Pass-Check "PlatformBridge & GodotSteam Adapter Tests passed"
+    }
+}
+
 # 8. MainDesk Scene Headless Boot Smoke Test
 & $GodotConsole --headless --path $ProjectDir --quit-after 3
 if ($LASTEXITCODE -ne 0) {
