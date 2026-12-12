@@ -17,6 +17,9 @@ func _initialize() -> void:
 	_test_all_10_achievements_accuracy_and_idempotency(catalog)
 	_test_endless_encounter_generator(data)
 	_test_meta_overlay_view_headless(catalog)
+	_test_user_prefs_roundtrip()
+	_test_run_ledger_and_endless_entry(data)
+	_test_career_commit_is_idempotent(catalog)
 
 	print("=== M3-05 Summary: %d passed, %d failed ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -354,9 +357,19 @@ func _test_endless_encounter_generator(data: DataLoader) -> void:
 			"Endless Day %d uses META_ENDLESS_TITLE" % day)
 		_assert_true(String(enc.get("desc_key", "")) == "META_ENDLESS_DESC",
 			"Endless Day %d uses META_ENDLESS_DESC" % day)
+		_assert_true(String(enc.get("detail_key", "")) == "META_ENDLESS_FX_%s" % itype,
+			"Endless Day %d names today's interference detail key" % day)
 
 	_assert_true(seen_types.size() == valid_types.size(),
 		"Days 9..20 rotate through all 5 interference types (got %d)" % seen_types.size())
+	for loc: String in ["zh_CN", "en", "ja"]:
+		TranslationServer.set_locale(loc)
+		for fx_type: String in valid_types:
+			var fx_key: String = "META_ENDLESS_FX_%s" % fx_type
+			var fx_text: String = tr(fx_key).format({"val": 4})
+			_assert_true(fx_text != "" and fx_text != fx_key and not fx_text.contains("{val}"),
+				"Endless interference %s localized in %s" % [fx_type, loc])
+	TranslationServer.set_locale("zh_CN")
 
 	# End-to-end simulation check against Day 12 Endless Boss with 2 rule shields
 	var enc12: Dictionary = MetaProfile.build_endless_encounter(12)
@@ -432,6 +445,161 @@ func _test_meta_overlay_view_headless(catalog: Array[Dictionary]) -> void:
 	root.remove_child(view)
 	view.free()
 	print("[PASS] MetaOverlayView Headless Instantiation, Refresh, Signals & Trilingual Switching")
+
+
+func _test_user_prefs_roundtrip() -> void:
+	var prefs: UserPrefs = UserPrefs.new()
+	prefs.locale = "ja"
+	prefs.muted = true
+	_assert_true(not prefs.from_dict({"schema_version": 9, "locale": "en"}), "UserPrefs rejects an unknown schema")
+	_assert_true(prefs.locale == "ja" and prefs.muted, "Rejected UserPrefs schema leaves the previous values")
+	_assert_true(prefs.from_dict({"schema_version": 1, "locale": "fr", "muted": false, "tutorial_dismissed": true}),
+		"UserPrefs accepts schema v1")
+	_assert_true(prefs.locale == "zh_CN" and not prefs.muted and prefs.tutorial_dismissed,
+		"Unknown locale falls back to zh_CN and flags round-trip")
+	var path: String = "user://test_user_prefs_m4.json"
+	prefs.locale = "en"
+	prefs.muted = true
+	_assert_true(prefs.save_to_file(path), "UserPrefs save_to_file succeeded")
+	var loaded: UserPrefs = UserPrefs.new()
+	_assert_true(loaded.load_from_file(path), "UserPrefs load_from_file succeeded")
+	_assert_true(loaded.locale == "en" and loaded.muted and loaded.tutorial_dismissed, "UserPrefs file round-trip")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	print("[PASS] UserPrefs schema, locale fallback & file round-trip")
+
+
+func _test_run_ledger_and_endless_entry(data: DataLoader) -> void:
+	var gs: GameState = GameState.new()
+	gs.start_new_run(data, 4242, 8)
+	var first_id: int = gs.run_id
+	_assert_true(first_id > 0, "start_new_run assigns a positive run_id")
+	var r1: Dictionary = gs.reject_candidate(0)
+	var r2: Dictionary = gs.reject_candidate(1)
+	var hits: int = (1 if bool(r1.get("caught_impostor", false)) else 0) + (1 if bool(r2.get("caught_impostor", false)) else 0)
+	var misses: int = (0 if bool(r1.get("caught_impostor", false)) else 1) + (0 if bool(r2.get("caught_impostor", false)) else 1)
+	_assert_true(bool(r1.get("ok", false)) and bool(r2.get("ok", false)), "Ledger setup consumed two reject stamps")
+	_assert_true(gs.run_impostors_caught == hits and gs.run_false_rejects == misses,
+		"Rejects update the authoritative run ledger (hits=%d misses=%d)" % [gs.run_impostors_caught, gs.run_false_rejects])
+	var loaded: GameState = GameState.new()
+	_assert_true(loaded.from_save_dict(gs.to_save_dict(), data), "Run ledger save loaded")
+	_assert_true(loaded.run_id == gs.run_id and loaded.run_impostors_caught == hits and loaded.run_false_rejects == misses,
+		"Save/load keeps run_id and shop-verdict counters")
+
+	var battle: GameState = GameState.new()
+	battle.start_new_run(data, 77, 8)
+	battle.slots[0] = _as_impostor(data.get_unit("sec_guard"))
+	battle.slots[1] = _make_unit(data.get_unit("cmp_intern"))
+	battle.slots[2] = _make_unit(data.get_unit("cmp_counsel"))
+	battle.slots[3] = _make_unit(data.get_unit("cmp_notary"))
+	battle.slots[4] = _make_unit(data.get_unit("cmp_inspector"))
+	battle.current_encounter = data.get_encounter_for_day(1)
+	var sim: Dictionary = battle.start_battle_simulation()
+	var tamed_events: int = GameState.count_result_events(sim, "IMPOSTOR_TAMED")
+	battle.finish_battle_playback()
+	_assert_true(tamed_events >= 1 and battle.run_impostors_tamed == tamed_events,
+		"Tame count comes from the battle result, not from playback steps (events=%d ledger=%d)" % [tamed_events, battle.run_impostors_tamed])
+
+	var cont: GameState = GameState.new()
+	cont.start_new_run(data, 88, 8)
+	cont.day = 8
+	cont.max_days = 8
+	cont.phase = GameState.Phase.VICTORY
+	cont.last_battle_result = {"victory": true, "final_score": 80, "target_score": 58}
+	cont.run_campaign_cleared = true
+	cont.budget = 17
+	cont.slots[0] = _make_unit(data.get_unit("sec_chief"))
+	var kept_name: String = String(cont.slots[0].get("name_key", ""))
+	_assert_true(cont.begin_endless_overtime(), "Day 8 victory can continue into endless")
+	_assert_true(cont.day == 9 and cont.phase == GameState.Phase.SHOP_AND_ARRANGE, "Continuation lands on endless day 9 shop")
+	_assert_true(cont.budget == 17 and String(cont.slots[0].get("name_key", "")) == kept_name, "Continuation keeps roster and budget")
+	_assert_true(int(cont.current_encounter.get("day", 0)) == 9 and bool(cont.current_encounter.get("is_endless", false)),
+		"Continuation replaces the encounter with the endless crisis")
+	_assert_true(cont.shop_offers.size() == 3 and not cont.active_rules.is_empty(), "Continuation regenerates day-9 shop and directives")
+
+	var stale: GameState = GameState.new()
+	stale.start_new_run(data, 99, 8)
+	stale.day = 3
+	stale.current_encounter = data.get_encounter_for_day(3)
+	stale.shop_offers.clear()
+	var old_enc: String = String(stale.current_encounter.get("id", ""))
+	_assert_true(stale.begin_endless_overtime(), "Veteran shortcut from day 3 enters endless")
+	_assert_true(stale.day == 9 and stale.shop_offers.size() == 3, "Veteran shortcut rebuilds a 3-card day-9 shop")
+	_assert_true(String(stale.current_encounter.get("id", "")) != old_enc and String(stale.current_encounter.get("id", "")).begins_with("enc_endless"),
+		"Veteran shortcut does not keep the day-3 crisis")
+
+	var dead: GameState = GameState.new()
+	dead.start_new_run(data, 101, 8)
+	dead.phase = GameState.Phase.GAME_OVER
+	dead.reputation = 0
+	dead.budget = 1
+	dead.day = 4
+	dead.slots[0] = _make_unit(data.get_unit("sec_guard"))
+	_assert_true(dead.begin_endless_overtime(), "Game over can start a fresh endless dive")
+	_assert_true(dead.day == 9 and dead.reputation == GameState.MAX_REPUTATION and dead.budget == GameState.STARTING_BUDGET,
+		"Fresh endless dive restores reputation and budget")
+	_assert_true(dead.slots[0].is_empty(), "Fresh endless dive does not keep the failed roster")
+
+	var locked: GameState = GameState.new()
+	locked.start_new_run(data, 102, 8)
+	locked.phase = GameState.Phase.BATTLE_SIMULATION
+	var locked_day: int = locked.day
+	_assert_true(not locked.begin_endless_overtime(), "Endless entry is refused during battle playback")
+	_assert_true(locked.phase == GameState.Phase.BATTLE_SIMULATION and locked.day == locked_day, "Refused endless entry does not mutate the battle")
+	print("[PASS] Run ledger, tame-from-result, endless continuation & fresh dive")
+
+
+func _test_career_commit_is_idempotent(catalog: Array[Dictionary]) -> void:
+	var profile: MetaProfile = MetaProfile.new()
+	var summary: Dictionary = {
+		"run_id": 42, "victory": true, "day_reached": 8, "endless_day": 0,
+		"impostors_caught": 3, "false_rejects": 0, "impostors_tamed": 1,
+		"max_single_day_score": 90, "final_budget": 20, "final_reputation": 3,
+		"primary_archetype": "SEC",
+	}
+	var first: Array[String] = profile.commit_run_progress(summary, catalog)
+	_assert_true(profile.total_runs == 1 and profile.total_victories == 1 and profile.total_impostors_caught == 3,
+		"First career commit books the day-8 victory once")
+	_assert_true(first.has("ach_first_victory") and first.has("ach_flawless_victory"),
+		"Day-8 clear with full reputation unlocks victory achievements")
+	var repeat: Array[String] = profile.commit_run_progress(summary, catalog)
+	_assert_true(repeat.is_empty() and profile.total_runs == 1 and profile.total_victories == 1 and profile.total_impostors_caught == 3,
+		"Repeating the same commit does not double-count")
+
+	var extended: Dictionary = summary.duplicate(true)
+	extended["day_reached"] = 12
+	extended["endless_day"] = 12
+	extended["impostors_caught"] = 5
+	extended["max_single_day_score"] = 110
+	var more: Array[String] = profile.commit_run_progress(extended, catalog)
+	_assert_true(profile.total_runs == 1 and profile.total_victories == 1 and profile.total_impostors_caught == 5,
+		"Endless progress extends the same run instead of starting another")
+	_assert_true(profile.highest_endless_day == 12 and profile.highest_single_day_score == 110,
+		"Endless extension updates the high-water marks")
+	_assert_true(more.has("ach_endless_day_10"), "Reaching endless day 12 unlocks the day-10 achievement")
+
+	var restored: MetaProfile = MetaProfile.new()
+	_assert_true(restored.from_dict(profile.to_dict()), "Booked-run profile reloaded")
+	var after_load: Array[String] = restored.commit_run_progress(extended, catalog)
+	_assert_true(after_load.is_empty() and restored.total_runs == 1 and restored.total_impostors_caught == 5,
+		"Reloading booked_runs prevents a second lifetime increment")
+
+	var jumped: MetaProfile = MetaProfile.new()
+	jumped.commit_run_progress({
+		"run_id": 5, "victory": false, "day_reached": 9, "endless_day": 9,
+		"impostors_caught": 1, "false_rejects": 2, "final_reputation": 3,
+		"final_budget": 9, "max_single_day_score": 40, "impostors_tamed": 0,
+	}, catalog)
+	_assert_true(jumped.total_runs == 1 and jumped.total_victories == 0 and jumped.highest_endless_day == 9,
+		"An endless checkpoint before a campaign clear does not count as a victory")
+	_assert_true(not jumped.is_achievement_unlocked("ach_flawless_victory") and not jumped.is_achievement_unlocked("ach_first_victory"),
+		"Flawless and first-victory stay locked until the run is actually won")
+	print("[PASS] Career commit idempotency, endless extension & booked-run reload")
+
+
+func _as_impostor(u_def: Dictionary) -> Dictionary:
+	var unit: Dictionary = _make_unit(u_def)
+	unit["is_impostor"] = true
+	return unit
 
 
 func _make_unit(u_def: Dictionary) -> Dictionary:
