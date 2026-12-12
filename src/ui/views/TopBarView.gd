@@ -167,7 +167,10 @@ func get_status_row() -> HBoxContainer:
 func refresh(state: GameState, is_muted: bool) -> void:
 	_ensure_built()
 	_last_state = state
-	lbl_day.text = tr("TOP_DAY").format({"day": state.day, "max_days": state.max_days})
+	if state.day >= MetaProfile.ENDLESS_START_DAY:
+		lbl_day.text = tr("TOP_DAY_ENDLESS").format({"day": state.day})
+	else:
+		lbl_day.text = tr("TOP_DAY").format({"day": state.day, "max_days": state.max_days})
 	lbl_budget.text = tr("TOP_BUDGET").format({"val": state.budget})
 	lbl_rep.text = tr("TOP_REP").format({"val": state.reputation, "max": GameState.MAX_REPUTATION})
 	lbl_stamps.text = tr("TOP_STAMPS").format({"val": state.reject_stamps_left, "max": state.reject_stamps_max})
@@ -183,7 +186,14 @@ func refresh(state: GameState, is_muted: bool) -> void:
 		(pair[0] as Control).tooltip_text = tip
 		(pair[1] as Control).tooltip_text = tip
 
+	var day_tip: String = tr("TIP_TOP_DAY_ENDLESS") if state.day >= MetaProfile.ENDLESS_START_DAY else tr("TIP_TOP_DAY")
+	day_tip += "\n" + tr("TIP_RUN_SEED").format({"seed": state.run_seed})
+	lbl_day.tooltip_text = day_tip
+	_day_stat_box.tooltip_text = day_tip
+
 	btn_save.text = tr("BTN_SAVE")
+	btn_save.tooltip_text = tr("TIP_KEY_SAVE")
+	btn_load.tooltip_text = tr("TIP_KEY_LOAD")
 	btn_save.disabled = (state.phase == GameState.Phase.BATTLE_SIMULATION)
 	btn_load.text = tr("BTN_LOAD")
 	btn_codex.text = tr("TIP_CODEX_BTN")

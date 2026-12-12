@@ -66,6 +66,7 @@ static func format_reject_reasons(raw_reasons: Array) -> String:
 func refresh(state: GameState) -> void:
 	_ensure_built()
 	lbl_shop_header.text = tr("SHOP_HEADER")
+	lbl_shop_header.tooltip_text = tr("TIP_KEY_HIRE")
 	for child: Node in shop_cards_box.get_children(): child.queue_free()
 	card_controls.clear()
 	for i: int in range(state.shop_offers.size()):

@@ -81,11 +81,17 @@ func refresh(state: GameState, feedback_message: String, feedback_color: Color) 
 	lbl_crisis_boss_shield.visible = boss_sh > 0
 	if boss_sh > 0:
 		lbl_crisis_boss_shield.text = tr("CRISIS_BOSS_SHIELD").format({"val": boss_sh})
-	lbl_crisis_desc.text = tr(String(enc.get("desc_key", "")))
+	var desc_text: String = tr(String(enc.get("desc_key", "")))
+	var detail_key: String = String(enc.get("detail_key", ""))
+	if detail_key != "":
+		desc_text += "\n" + tr(detail_key).format({"val": int(enc.get("interference_value", 0))})
+	lbl_crisis_desc.text = desc_text
 	lbl_feedback.text = feedback_message
 	lbl_feedback.add_theme_color_override("font_color", feedback_color)
 	var can_act: bool = state.phase == GameState.Phase.SHOP_AND_ARRANGE
 	btn_reroll.text = tr("BTN_REROLL").format({"cost": GameState.REROLL_COST})
+	btn_reroll.tooltip_text = tr("TIP_KEY_REROLL")
 	btn_reroll.disabled = (not can_act) or (state.budget < GameState.REROLL_COST)
 	btn_start_battle.text = tr("BTN_START_BATTLE")
+	btn_start_battle.tooltip_text = tr("TIP_KEY_BATTLE")
 	btn_start_battle.disabled = not can_act

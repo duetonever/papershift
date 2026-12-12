@@ -4,6 +4,7 @@ extends Control
 signal playback_step(ev: Dictionary, current_score: int)
 signal playback_finished()
 signal overlay_action_requested()
+signal endless_requested()
 signal tutorial_toggled(is_visible: bool)
 
 const STEP_DURATION_NORMAL: float = 0.4
@@ -45,6 +46,8 @@ var overlay_log: RichTextLabel = null
 var btn_speed: Button = null
 var btn_skip: Button = null
 var btn_overlay_action: Button = null
+var btn_endless: Button = null
+var action_row: HBoxContainer = null
 
 var tutorial_backdrop: ColorRect = null
 var tutorial_panel: PanelContainer = null
@@ -109,9 +112,22 @@ func _ensure_built() -> void:
 	overlay_log.add_theme_font_size_override("normal_font_size", 18)
 	ov_vbox.add_child(overlay_log)
 
+	action_row = HBoxContainer.new()
+	action_row.add_theme_constant_override("separation", 10)
+	ov_vbox.add_child(action_row)
+	btn_endless = UiStyleHelper.make_action_button(Color("#D97706"), 18, 54, "yellow")
+	btn_endless.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn_endless.clip_text = true
+	btn_endless.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	btn_endless.visible = false
+	btn_endless.pressed.connect(func() -> void: endless_requested.emit())
+	action_row.add_child(btn_endless)
 	btn_overlay_action = UiStyleHelper.make_action_button(Color("#16A34A"), 22, 54)
+	btn_overlay_action.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn_overlay_action.clip_text = true
+	btn_overlay_action.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	btn_overlay_action.pressed.connect(func() -> void: overlay_action_requested.emit())
-	ov_vbox.add_child(btn_overlay_action)
+	action_row.add_child(btn_overlay_action)
 
 	tutorial_backdrop = ColorRect.new()
 	tutorial_backdrop.color = Color(0.02, 0.04, 0.09, 0.78)
@@ -247,6 +263,17 @@ func refresh_battle_state(state: GameState) -> void:
 	overlay_panel.visible = true
 	var is_battle: bool = (state.phase == GameState.Phase.BATTLE_SIMULATION)
 	btn_speed.visible = is_battle; btn_skip.visible = is_battle; btn_overlay_action.visible = not is_battle
+	var offer_endless: bool = (
+		state.phase == GameState.Phase.VICTORY
+		and state.day >= 8
+		and state.day < MetaProfile.ENDLESS_START_DAY
+		and bool(state.last_battle_result.get("victory", false))
+	)
+	btn_endless.visible = offer_endless
+	if offer_endless:
+		btn_endless.text = tr("META_BTN_ENDLESS")
+	btn_speed.tooltip_text = tr("TIP_KEY_SPEED")
+	btn_skip.tooltip_text = tr("TIP_KEY_SKIP")
 	var score_ctx: Dictionary = {"score": int(state.last_battle_result.get("final_score", 0)), "target": int(state.last_battle_result.get("target_score", 0))}
 	match state.phase:
 		GameState.Phase.BATTLE_SIMULATION:

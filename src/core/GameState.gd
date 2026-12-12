@@ -22,6 +22,12 @@ var reject_stamps_left: int = BASE_REJECT_STAMPS
 var reject_stamps_max: int = BASE_REJECT_STAMPS
 var rerolls_today: int = 0
 var run_seed: int = 1001
+var run_id: int = 0
+var run_impostors_caught: int = 0
+var run_false_rejects: int = 0
+var run_impostors_tamed: int = 0
+var run_best_score: int = 0
+var run_campaign_cleared: bool = false
 
 var slots: Array[Dictionary] = []
 var shop_offers: Array[Dictionary] = []
@@ -42,6 +48,12 @@ func start_new_run(data: DataLoader, seed_val: int = 0, run_max_days: int = 8) -
 	budget = STARTING_BUDGET
 	reputation = MAX_REPUTATION
 	last_battle_result = {}
+	run_impostors_caught = 0
+	run_false_rejects = 0
+	run_impostors_tamed = 0
+	run_best_score = 0
+	run_campaign_cleared = false
+	_assign_run_id()
 	slots.clear()
 	for _i: int in range(SLOT_COUNT):
 		slots.append({})
@@ -135,7 +147,9 @@ func reject_candidate(shop_index: int) -> Dictionary:
 
 	if not bool(validation.get("is_valid", true)):
 		budget += BOUNTY_REWARD
+		run_impostors_caught += 1
 		return {"ok": true, "caught_impostor": true, "bounty": BOUNTY_REWARD, "reasons": reasons, "msg_key": "MSG_REJECT_HIT"}
+	run_false_rejects += 1
 	reputation = maxi(0, reputation - 1)
 	if reputation <= 0:
 		phase = Phase.GAME_OVER
@@ -194,6 +208,10 @@ func finish_battle_playback() -> void:
 		budget += FAIL_EMERGENCY_STIPEND
 
 	phase = Phase.GAME_OVER if reputation <= 0 else (Phase.VICTORY if (day >= max_days and victory) else Phase.DAY_SUMMARY)
+	run_best_score = maxi(run_best_score, int(last_battle_result.get("final_score", 0)))
+	run_impostors_tamed += count_result_events(last_battle_result, "IMPOSTOR_TAMED")
+	if phase == Phase.VICTORY:
+		run_campaign_cleared = true
 
 
 func advance_to_next_day() -> void:
@@ -228,7 +246,10 @@ func to_save_dict() -> Dictionary:
 		"schema_version": SAVE_SCHEMA_VERSION, "phase": int(phase), "day": day, "max_days": max_days,
 		"budget": budget, "reputation": reputation, "reject_stamps_left": reject_stamps_left,
 		"reject_stamps_max": reject_stamps_max, "rerolls_today": rerolls_today,
-		"run_seed": run_seed, "rng_state": _rng.state,
+		"run_seed": run_seed, "run_id": run_id, "rng_state": _rng.state,
+		"run_impostors_caught": run_impostors_caught, "run_false_rejects": run_false_rejects,
+		"run_impostors_tamed": run_impostors_tamed, "run_best_score": run_best_score,
+		"run_campaign_cleared": run_campaign_cleared,
 		"slots": slots.duplicate(true), "shop_offers": shop_offers.duplicate(true),
 		"active_rules": active_rules.duplicate(true), "current_encounter": current_encounter.duplicate(true),
 		"last_battle_result": last_battle_result.duplicate(true),
@@ -251,6 +272,14 @@ func from_save_dict(d: Dictionary, data: DataLoader) -> bool:
 	_rng.seed = run_seed
 	if d.has("rng_state"):
 		_rng.state = int(d.get("rng_state", 0))
+	run_id = int(d.get("run_id", 0))
+	if run_id <= 0:
+		_assign_run_id()
+	run_impostors_caught = maxi(0, int(d.get("run_impostors_caught", 0)))
+	run_false_rejects = maxi(0, int(d.get("run_false_rejects", 0)))
+	run_impostors_tamed = maxi(0, int(d.get("run_impostors_tamed", 0)))
+	run_best_score = maxi(0, int(d.get("run_best_score", 0)))
+	run_campaign_cleared = bool(d.get("run_campaign_cleared", false)) or phase == Phase.VICTORY
 
 	slots.clear()
 	var saved_slots: Array = d.get("slots", [])
@@ -291,3 +320,69 @@ func load_from_file(path: String, data: DataLoader) -> bool:
 	file.close()
 	var parsed: Variant = JSON.parse_string(text)
 	return from_save_dict(parsed as Dictionary, data) if parsed is Dictionary else false
+
+
+func _assign_run_id() -> void:
+	var tick: int = int(Time.get_ticks_usec() % 2000000000)
+	if tick < 0:
+		tick = -tick
+	run_id = (run_seed ^ (tick + 1)) & 0x7fffffff
+	if run_id <= 0:
+		run_id = 1
+
+
+static func count_result_events(result: Dictionary, ev_type: String) -> int:
+	var count: int = 0
+	var raw: Variant = result.get("events", [])
+	if raw is Array:
+		for ev: Variant in raw as Array:
+			if ev is Dictionary and String((ev as Dictionary).get("type", "")) == ev_type:
+				count += 1
+	return count
+
+
+func build_career_summary() -> Dictionary:
+	return {
+		"run_id": run_id,
+		"victory": phase == Phase.VICTORY or run_campaign_cleared,
+		"day_reached": day,
+		"endless_day": day if day >= MetaProfile.ENDLESS_START_DAY else 0,
+		"final_reputation": reputation,
+		"final_budget": budget,
+		"impostors_caught": run_impostors_caught,
+		"false_rejects": run_false_rejects,
+		"impostors_tamed": run_impostors_tamed,
+		"max_single_day_score": run_best_score,
+		"primary_archetype": MetaProfile.detect_primary_archetype(slots),
+	}
+
+
+func begin_endless_overtime() -> bool:
+	if _data == null or phase == Phase.BATTLE_SIMULATION:
+		return false
+	if day >= MetaProfile.ENDLESS_START_DAY and phase == Phase.SHOP_AND_ARRANGE and bool(current_encounter.get("is_endless", false)):
+		max_days = maxi(max_days, 99)
+		return true
+	var continue_campaign: bool = (
+		phase == Phase.VICTORY
+		and bool(last_battle_result.get("victory", false))
+		and day >= 8
+		and day < MetaProfile.ENDLESS_START_DAY
+	)
+	if phase == Phase.GAME_OVER:
+		start_new_run(_data, 0, 8)
+		continue_campaign = false
+	max_days = maxi(max_days, 99)
+	if continue_campaign:
+		phase = Phase.DAY_SUMMARY
+		advance_to_next_day()
+	else:
+		day = MetaProfile.ENDLESS_START_DAY
+		_begin_day()
+	current_encounter = MetaProfile.build_endless_encounter(day)
+	return (
+		phase == Phase.SHOP_AND_ARRANGE
+		and day >= MetaProfile.ENDLESS_START_DAY
+		and bool(current_encounter.get("is_endless", false))
+		and shop_offers.size() == ShopGenerator.SHOP_SIZE
+	)

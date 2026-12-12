@@ -41,11 +41,6 @@ var _last_catalog: Array[Dictionary] = []
 var _last_force_endless: bool = false
 var _bound_desk: Control = null
 var _career_btn: Button = null
-var _run_impostors: int = 0
-var _run_false_rejects: int = 0
-var _run_tamed: bool = false
-var _run_best_score: int = 0
-var _run_recorded: bool = false
 
 func _init() -> void:
 	visible = false
@@ -199,42 +194,33 @@ func bind_to_desk(desk: Control, profile: MetaProfile = null, ach_catalog: Array
 		)
 		status_row.add_child(_career_btn)
 		status_row.move_child(_career_btn, maxi(0, status_row.get_child_count() - 5))
-	for sig_pair: Array in [["state_synced", "_on_desk_synced"], ["player_feedback_event", "_on_desk_feedback"], ["battle_event_played", "_on_desk_battle_event"]]:
-		if desk.has_signal(String(sig_pair[0])):
-			desk.connect(String(sig_pair[0]), Callable(self, String(sig_pair[1])))
+	if desk.has_signal("state_synced"):
+		desk.connect("state_synced", Callable(self, "_on_desk_synced"))
 
-func _on_desk_synced(gs: GameState, _sel: int, _hl: int) -> void:
+func get_profile() -> MetaProfile:
+	return _last_profile
+
+func get_catalog() -> Array[Dictionary]:
+	return _last_catalog
+
+func apply_cloud_profile(bridge: PlatformBridge) -> void:
+	if _last_profile == null or bridge == null:
+		return
+	var res: Dictionary = bridge.load_meta_profile_with_cloud(_last_profile)
+	if bool(res.get("ok", false)):
+		_last_profile.save_to_file(MetaProfile.DEFAULT_PROFILE_PATH)
+
+func commit_current_run(gs: GameState) -> Array[String]:
+	if gs == null or _last_profile == null:
+		return []
+	var newly: Array[String] = _last_profile.commit_run_progress(gs.build_career_summary(), _last_catalog)
+	_last_profile.save_to_file(MetaProfile.DEFAULT_PROFILE_PATH)
+	if visible:
+		refresh(_last_profile, _last_catalog, gs.phase == GameState.Phase.VICTORY)
+	return newly
+
+func _on_desk_synced(_gs: GameState, _sel: int, _hl: int) -> void:
 	refresh_locale()
-	if gs != null and gs.day == 1 and gs.phase == GameState.Phase.SHOP_AND_ARRANGE and _run_recorded:
-		_run_impostors = 0; _run_false_rejects = 0; _run_tamed = false; _run_best_score = 0; _run_recorded = false
-
-func _on_desk_battle_event(ev: Dictionary) -> void:
-	if String(ev.get("type", "")) == "IMPOSTOR_TAMED": _run_tamed = true
-
-func _on_desk_feedback(kind: String, _payload: Dictionary) -> void:
-	if kind == "reject_hit": _run_impostors += 1
-	elif kind == "reject_miss": _run_false_rejects += 1
-	elif kind == "battle_finished" and _bound_desk != null and _last_profile != null:
-		var gs_v: Variant = _bound_desk.get("state")
-		if not (gs_v is GameState): return
-		var gs: GameState = gs_v as GameState
-		_run_best_score = maxi(_run_best_score, int(gs.last_battle_result.get("final_score", 0)))
-		if (gs.phase == GameState.Phase.VICTORY or gs.phase == GameState.Phase.GAME_OVER) and not _run_recorded:
-			_run_recorded = true
-			var dom_dept: String = MetaProfile.detect_primary_archetype_from_counts(gs.get_active_synergies())
-			_last_profile.record_run_outcome({
-				"victory": gs.phase == GameState.Phase.VICTORY,
-				"day_reached": gs.day,
-				"endless_day": gs.day if gs.day >= MetaProfile.ENDLESS_START_DAY else 0,
-				"final_reputation": gs.reputation,
-				"final_budget": gs.budget,
-				"impostors_caught": _run_impostors,
-				"false_rejects": _run_false_rejects,
-				"tamed_impostor": _run_tamed,
-				"max_single_day_score": _run_best_score,
-				"primary_archetype": dom_dept
-			}, _last_catalog)
-			_last_profile.save_to_file(MetaProfile.DEFAULT_PROFILE_PATH)
 
 func refresh(profile: MetaProfile, ach_catalog: Array[Dictionary], force_enable_endless: bool = false) -> void:
 	_ensure_built()
