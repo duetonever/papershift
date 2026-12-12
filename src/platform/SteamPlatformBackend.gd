@@ -1,16 +1,11 @@
 class_name SteamPlatformBackend
 extends PlatformBackend
 
-const STEAM_SINGLETON_NAME: String = "Steam"
-
-var _steam: Object = null
-var _injected_mock: bool = false
-var _initialized: bool = false
+const STEAM_SINGLETON_NAME: String = "Steam"; var _steam: Object = null; var _injected_mock: bool = false; var _initialized: bool = false
 
 func _init(steam_override: Object = null) -> void:
 	if steam_override != null:
-		_steam = steam_override
-		_injected_mock = true
+		_steam = steam_override; _injected_mock = true
 
 func get_backend_id() -> String: return "steam"
 func is_initialized() -> bool: return _initialized
@@ -31,9 +26,7 @@ func is_cloud_enabled() -> bool:
 
 static func _eval_init_raw(raw: Variant, ok_codes: Array[int]) -> Dictionary:
 	if raw is Dictionary:
-		var st: int = int((raw as Dictionary).get("status", -1))
-		var ok: bool = ok_codes.has(st)
-		return {"ok": ok, "code": "OK" if ok else ("STEAM_STATUS_" + str(st))}
+		var st: int = int((raw as Dictionary).get("status", -1)); var ok: bool = ok_codes.has(st); return {"ok": ok, "code": "OK" if ok else ("STEAM_STATUS_" + str(st))}
 	if raw is bool:
 		return {"ok": raw as bool, "code": "OK" if (raw as bool) else "STEAM_INIT_FALSE"}
 	return {"ok": false, "code": "STEAM_INIT_FAILED"}
@@ -47,8 +40,7 @@ func initialize(app_id: int = 0) -> Dictionary:
 		return {"ok": false, "backend": "steam", "code": "STEAM_SINGLETON_MISSING"}
 	var parsed: Dictionary = {"ok": false, "code": "STEAM_INIT_METHOD_MISSING"}
 	if api.has_method("steamInitEx"):
-		var raw: Variant = api.call("steamInitEx", app_id) if app_id > 0 else api.call("steamInitEx")
-		parsed = _eval_init_raw(raw, [0])
+		var raw: Variant = api.call("steamInitEx", app_id) if app_id > 0 else api.call("steamInitEx"); parsed = _eval_init_raw(raw, [0])
 	elif api.has_method("steamInit"):
 		parsed = _eval_init_raw(api.call("steamInit"), [0, 1])
 	_initialized = bool(parsed["ok"])
@@ -75,8 +67,7 @@ func is_achievement_unlocked(api_name: String) -> bool:
 	if not _can_ach("getAchievement", api_name): return false
 	var raw: Variant = _steam.call("getAchievement", api_name.strip_edges())
 	if raw is Dictionary:
-		var d: Dictionary = raw as Dictionary
-		return bool(d.get("ret", false)) and bool(d.get("achieved", false))
+		var d: Dictionary = raw as Dictionary; return bool(d.get("ret", false)) and bool(d.get("achieved", false))
 	return raw is bool and (raw as bool)
 
 func clear_achievement(api_name: String) -> bool:
@@ -93,8 +84,7 @@ func write_cloud_file(filename: String, data: PackedByteArray) -> bool:
 
 func read_cloud_file(filename: String) -> PackedByteArray:
 	if not _can_cloud("fileRead", filename): return PackedByteArray()
-	var clean: String = filename.strip_edges()
-	var sz: int = get_cloud_file_size(clean)
+	var clean: String = filename.strip_edges(); var sz: int = get_cloud_file_size(clean)
 	if sz <= 0: return PackedByteArray()
 	var raw: Variant = _steam.call("fileRead", clean, sz)
 	if raw is Dictionary:

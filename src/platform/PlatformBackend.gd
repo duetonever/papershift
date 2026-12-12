@@ -2,8 +2,7 @@ class_name PlatformBackend
 extends RefCounted
 
 static func is_safe_filename(filename: String) -> bool:
-	var c: String = filename.strip_edges()
-	return c != "" and c != "." and not c.contains("..") and not c.contains("/") and not c.contains("\\")
+	var c: String = filename.strip_edges(); return c != "" and c != "." and not c.contains("..") and not c.contains("/") and not c.contains("\\")
 
 func get_backend_id() -> String: return "abstract"
 func is_available() -> bool: return false
