@@ -18,6 +18,8 @@
 | `M4-01` | `PlatformBridge` 抽象与 GodotSteam 成就/云存档桥接 | M4 | `DONE` | Platform Maker | `M3-06` | `src/platform/**, tests/test_platform.gd` | `PLAT_` | Standard | **Yes** |
 | `M4-02` | Steam 主视觉胶囊图集成与新品节 Demo 交付 | M4 | `READY (HITL)` | Release Lead | `M3-06` | `assets/store/**, README.md, SPEC.md` | — | Full | **Yes** |
 
+> **2026-12-12**：`M4-02` 仍是 `READY (HITL)`。商店文案和素材清单只写在 [M4-02_PREP.md](./M4-02_PREP.md)，没有当作批准，也没有上传。生涯记账、无尽加班入口和本地平台同步是对局修复，不在本表里新标为 `DONE`。
+
 ## 独占锁登记表（同一时刻最多 1 个任务持锁）
 
 | 受保护共享文件 | 当前持锁任务 | 管控规则 |

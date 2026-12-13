@@ -86,6 +86,7 @@ func _initialize() -> void:
 	_test_cloud_save_load_and_corrupt_fallback()
 	_test_meta_profile_monotonic_cloud_merge(catalog)
 	_test_path_traversal_and_schema_guards()
+	_test_career_commit_reaches_local_cloud(catalog)
 
 	_cleanup_tmp()
 	print("=== M4-01 Summary: %d passed, %d failed ===" % [_passed, _failed])
@@ -331,3 +332,29 @@ func _test_path_traversal_and_schema_guards() -> void:
 	_assert_true(not bool(bad_schema.get("ok", false)), "save_json_slot rejected invalid schema_version")
 	_assert_true(String(bad_schema.get("code", "")) == "INVALID_SCHEMA", "Error code is INVALID_SCHEMA")
 	print("[PASS] Path-Traversal, Legacy Init & Schema v1 Security Guards")
+
+
+func _test_career_commit_reaches_local_cloud(catalog: Array[Dictionary]) -> void:
+	var cloud_dir: String = TEST_TMP_DIR + "/career_cloud"
+	var local_meta: String = TEST_TMP_DIR + "/career_meta.json"
+	var bridge: PlatformBridge = PlatformBridge.new(SteamPlatformBackend.new(), LocalPlatformBackend.new(cloud_dir))
+	var init_res: Dictionary = bridge.initialize(480, true)
+	_assert_true(bool(init_res.get("ok", false)) and bridge.get_active_backend_id() == "local",
+		"Career sync falls back to the local backend")
+	var profile: MetaProfile = MetaProfile.new()
+	var newly: Array[String] = profile.commit_run_progress({
+		"run_id": 909, "victory": true, "day_reached": 8, "endless_day": 0,
+		"impostors_caught": 4, "false_rejects": 0, "impostors_tamed": 0,
+		"max_single_day_score": 70, "final_budget": 12, "final_reputation": 3,
+		"primary_archetype": "SEC",
+	}, catalog)
+	_assert_true(newly.has("ach_first_victory"), "Play-loop commit unlocks the first victory before sync")
+	var sync_res: Dictionary = bridge.sync_meta_profile_to_cloud(profile, local_meta)
+	_assert_true(bool(sync_res.get("ok", false)), "sync_meta_profile_to_cloud accepts a committed profile")
+	var loaded: MetaProfile = MetaProfile.new()
+	var load_res: Dictionary = bridge.load_meta_profile_with_cloud(loaded, local_meta)
+	_assert_true(bool(load_res.get("ok", false)), "Cloud/local profile load succeeds after career sync")
+	_assert_true(loaded.total_victories == 1 and loaded.total_impostors_caught == 4,
+		"Loaded profile keeps the committed victory and catch count")
+	_assert_true(bridge.is_achievement_unlocked("ach_first_victory"), "Local backend received the unlocked achievement")
+	print("[PASS] Career Commit Syncs Through PlatformBridge Local Cloud")

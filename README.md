@@ -37,8 +37,8 @@
 
 ## 自动化验收与 1,000 局数值平衡报表
 
-### 1. Layer-1 无头自动化单测（56/56 全通过）
-运行 [tests/run_tests.gd](./tests/run_tests.gd) 验证：
+### 1. Layer-1 无头自动化单测
+在 Godot 4.7.1 headless 下分别运行下面四个脚本（`run_tests.gd` 覆盖核心对局，其余三个覆盖生涯、排版与平台）：
 - **三语完整性**：103 个核心数据/UI 键 × `zh_CN / en / ja` 零缺失。
 - **2,100 次全 8 天发牌核验**：覆盖全部 5 部门与 6 类破绽，`ForgeryValidator` 与档案室线索定位器准确率 **100%**（0 误报、0 漏报）。
 - **600 场极限战斗压测**（含 `ARCHIVE + SEC` 超级连锁）：观测最大步数 `26 / 120`，最大链深精准截断于 `3 / 3`，确定性复现一致。
@@ -83,7 +83,11 @@ paper-shift-impostor-desk/
 │   │   ├── ForgeryValidator.gd
 │   │   ├── ShopGenerator.gd
 │   │   ├── BattleSimulator.gd   # 双熔断离散事件队列结算器
-│   │   └── GameState.gd         # 状态机、印章封顶、存档序列化
+│   │   ├── GameState.gd         # 状态机、印章封顶、存档序列化
+│   │   ├── MetaProfile.gd       # 生涯统计、成就与无尽加班危机
+│   │   └── UserPrefs.gd         # 语言、静音与引导已读
+│   ├── platform/                # PlatformBridge、本地回退与 Steam 适配
+│   ├── scene3d/                 # 只读 3D 桌案（不改 GameState，不抢鼠标）
 │   └── ui/                      # 1920x1080 单屏三区表现层
 │       ├── AssetRegistry.gd     # 第三方资产统一加载入口
 │       ├── MainDesk.tscn
@@ -93,7 +97,10 @@ paper-shift-impostor-desk/
 │       ├── SfxSynth.gd          # Kenney OGG 音效播放器 (带 PCM 合成回退)
 │       └── LocalizationLoader.gd
 ├── tests/
-│   ├── run_tests.gd             # Layer-1 无头自动化单元测试套件 (56 项)
+│   ├── run_tests.gd             # 核心对局、资产与场景冒烟
+│   ├── test_meta.gd             # 生涯、成就、无尽加班与本局记账
+│   ├── test_ui_layout.gd        # 1920x1080 与 1280x800 三语排版
+│   ├── test_platform.gd         # PlatformBridge / 本地云存档
 │   └── balance_sim.gd           # 1,000 局无头蒙特卡洛平衡模拟器 (支持 --assert-balance)
 ├── scripts/
 │   ├── ai_gate.ps1              # 多 AI 合并前强制机械门禁 (v2: 含写边界/3D性能/平衡/PCK)
@@ -106,7 +113,8 @@ paper-shift-impostor-desk/
     ├── ROADMAP.md               # 里程碑 3–4 多 AI 并行与 3D 棋盘路线图 (v2)
     ├── TASK_BOARD.md            # 多 AI 任务包看板、Owned Paths 白名单与独占锁表
     ├── REDTEAM_AUDIT_MULTI_AI.md# 第一性原理 12 项对抗性审查报告 (v2)
-    └── balance_report.md        # 1,000 局调优前后数值平衡完整报表
+    ├── balance_report.md        # 1,000 局调优前后数值平衡完整报表
+    └── M4-02_PREP.md            # 商店文案与胶囊图清单（未批准，未发布）
 ```
 
 ---
@@ -122,13 +130,18 @@ paper-shift-impostor-desk/
 godot --path .
 ```
 
+值班中可用快捷键：`1` / `2` / `3` 录用，`Shift`+数字驳回，`R` 刷新，`B` 开始或确认结算，`F` / `S` 加速与跳过，`M` 静音，`F5` / `F9` 存读档，`Esc` 关闭浮层。语言、静音和“已读引导”会记在本机。
+
 ### 运行多 AI 机械门禁、无头单测与平衡模拟
 ```powershell
-# 运行多 AI 合并前全量门禁（静态红线检查 + i18n 校验 + 56 项单测 + 1,000 局平衡断言 + PCK 独立启动验证）
+# 运行多 AI 合并前全量门禁（静态红线检查 + i18n 校验 + 无头单测 + 1,000 局平衡断言 + PCK 独立启动验证）
 .\scripts\ai_gate.ps1 -Full
 
-# 单独运行 56 项 Layer-1 无头单元测试
+# Layer-1 无头单测（核心 / 生涯 / 双分辨率排版 / 平台）
 godot --headless --path . --script res://tests/run_tests.gd
+godot --headless --path . --script res://tests/test_meta.gd
+godot --headless --path . --script res://tests/test_ui_layout.gd
+godot --headless --path . --script res://tests/test_platform.gd
 
 # 单独运行 1,000 局 5 大流派蒙特卡洛平衡模拟
 godot --headless --path . --script res://tests/balance_sim.gd -- --assert-balance
@@ -150,5 +163,5 @@ godot --headless --path . --script res://tests/balance_sim.gd -- --assert-balanc
 
 - [x] **里程碑 1（白模止损期）**：纯逻辑无头核心、单屏三区白模、Layer-1 自动门禁单测
 - [x] **里程碑 2（全量 MVP 闭环）**：30 员工、5 羁绊、6 破绽、8 天 PvE Boss、拖拽换位、1,000 局蒙特卡洛平衡调优、10 秒新手引导、AssetVault Kenney CC0 首批 UI/图标/音频接入与多 AI 协作规范落盘
-- [ ] **里程碑 3（2.5D 3D 桌案棋盘 + 多 AI 并行打磨与公开试玩）**：详见 [docs/ROADMAP.md](./docs/ROADMAP.md) 与 [docs/ART_BIBLE.md](./docs/ART_BIBLE.md)（`M3-01` UI 拆解 → `M3-01B` KayKit CC0 3D 棋盘骨架 → 4 路并行 3D/2D 轻量 Tween 动效 / Noto CJK 字体 / 悬停图鉴 / 局外成就与无尽加班 → itch.io 公开试玩止损门禁）
-- [ ] **里程碑 4（Steamworks 发行冲刺）**：`PlatformBridge` 接入 GodotSteam 成就与云存档、主视觉胶囊图、上线 Steam 商店页与免费 Demo
+- [x] **里程碑 3（2.5D 桌案、字体、图鉴、生涯与试玩导出）**：`M3-01` 至 `M3-06` 已在主线上落地。详见 [docs/ROADMAP.md](./docs/ROADMAP.md) 与 [docs/TASK_BOARD.md](./docs/TASK_BOARD.md)
+- [ ] **里程碑 4（Steamworks 发行冲刺）**：`M4-01` 的 `PlatformBridge` 已接入对局（无 Steam 运行时自动走本地成就/云存档回退）。`M4-02` 主视觉胶囊图、商店页与新品节 Demo **尚未获负责人确认，也未向 Steam 或 itch.io 发布**。文案与素材清单草稿见 [docs/M4-02_PREP.md](./docs/M4-02_PREP.md)

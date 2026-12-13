@@ -296,3 +296,21 @@ META_ACH_ALL_ARCHETYPES_TITLE,全能大主管,Grand Bureaucrat,全部署制覇�
 META_ACH_ALL_ARCHETYPES_DESC,使用全部 5 个部门的核心流派分别完成至少 1 次通关。,Clear a run with all 5 department archetypes (Audit/Comply/Sec/Pantry/Archive).,全5部署のアーキタイプすべてでクリアを達成する。
 META_ACH_CLEAN_VICTORY_TITLE,绝不冤枉好人,Zero False Accusations,冤罪ゼロの審判
 META_ACH_CLEAN_VICTORY_DESC,在单局通关中保持零误报真员工记录。,Win a run with zero false rejections against real employees.,本物の職員を一度も誤却下せずにクリアする。
+TOP_DAY_ENDLESS,无尽加班 · 第 {day} 天,Endless · Day {day},無限残業 · 第 {day} 日
+TIP_TOP_DAY_ENDLESS,无尽加班进行中：业绩线每天上升，每 4 天出现总部规则护盾。,Endless overtime is active: targets rise daily and every 4th day deploys HQ Rule Shields.,無限残業中：目標は毎日上昇し、4日ごとに本部ルール盾が出現します。
+TIP_RUN_SEED,本局种子 {seed}。反馈问题时请附上。,Run seed {seed}. Include it when reporting a problem.,ランシード {seed}。不具合報告の際に添付してください。
+TIP_KEY_REROLL,快捷键 R,Shortcut: R,ショートカット: R
+TIP_KEY_BATTLE,快捷键 B：开始结算，或确认结算结果,Shortcut B: start settlement or confirm the result,ショートカット B：決算開始、または結果を確定
+TIP_KEY_HIRE,快捷键 1 / 2 / 3 录用，Shift+1 / 2 / 3 驳回,Keys 1 / 2 / 3 hire. Shift+1 / 2 / 3 reject.,1 / 2 / 3 で採用。Shift+1 / 2 / 3 で却下。
+TIP_KEY_SAVE,快捷键 F5,Shortcut: F5,ショートカット: F5
+TIP_KEY_LOAD,快捷键 F9,Shortcut: F9,ショートカット: F9
+TIP_KEY_SPEED,快捷键 F：切换 1x / 2x,Shortcut F: toggle 1x / 2x,ショートカット F：1倍速 / 2倍速
+TIP_KEY_SKIP,快捷键 S：跳过演出,Shortcut S: skip playback,ショートカット S：演出スキップ
+MSG_ENDLESS_UNAVAILABLE,现在不能进入无尽加班（结算演出进行中）。,Endless overtime is unavailable during battle playback.,決算演出中は無限残業に入れません。
+MSG_SAVE_FAILED,存档失败。,Save failed.,セーブに失敗しました。
+META_ACH_TOAST,成就解锁：{name},Achievement unlocked: {name},実績解除：{name}
+META_ENDLESS_FX_STRIKE_SLOT_1,今日干扰：打击 1 号位，削减 {val} 点业绩（护盾可抵消）。,Today: strike slot 1 for {val} output (a shield can block it).,本日：1番枠を {val} 点削る（盾で無効化できる）。
+META_ENDLESS_FX_STRIKE_LAST_SLOT,今日干扰：打击最右侧在岗员工，削减 {val} 点业绩（护盾可抵消）。,Today: strike the rightmost employee for {val} output (a shield can block it).,本日：最も右の在席者を {val} 点削る（盾で無効化できる）。
+META_ENDLESS_FX_MEDIA_AUDIT,今日干扰：媒体暗访。场上若仍有未驯化内鬼，声望 -{val}。,Today: media audit. An untamed impostor costs {val} reputation.,本日：メディア監査。未調教の偽者がいると評判 -{val}。
+META_ENDLESS_FX_STRIKE_ALL_SLOTS,今日干扰：每个在岗工位削减 {val} 点业绩（护盾逐格抵消）。,Today: every occupied slot loses {val} output (each shield blocks its own slot).,本日：在席枠ごとに {val} 点削る（盾は自枠のみ防ぐ）。
+META_ENDLESS_FX_TAX_BUDGET,今日干扰：结算后预算 -{val}。,Today: budget -{val} after settlement.,本日：決算後に予算 -{val}。
